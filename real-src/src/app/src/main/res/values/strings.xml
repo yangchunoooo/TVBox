@@ -173,6 +173,20 @@
     <string name="player_menu_params">播放参数</string>
     <string name="player_menu_more">更多</string>
     <string name="player_menu_parse">解析</string>
+    <string name="player_menu_episodes_short">选集</string>
+    <string name="player_menu_params_short">参数</string>
+    <string name="player_menu_cast_short">投屏</string>
+    <string name="player_menu_subtitle_short">字幕</string>
+    <string name="player_menu_danmu_short">弹幕</string>
+    <string name="player_menu_audio_short">音轨</string>
+    <string name="player_menu_video_short">视轨</string>
+    <string name="player_menu_time_start_short">片头</string>
+    <string name="player_menu_time_end_short">片尾</string>
+    <string name="settings_player_menu_order">播放器功能菜单排序</string>
+    <string name="settings_player_menu_order_subtitle">调整播放器底部功能按钮的先后顺序</string>
+    <string name="settings_player_menu_reset">恢复默认顺序</string>
+    <string name="player_menu_move_up">上移</string>
+    <string name="player_menu_move_down">下移</string>
 
     <string name="player_params_speed">调整倍速</string>
     <string name="player_params_time">片头片尾</string>

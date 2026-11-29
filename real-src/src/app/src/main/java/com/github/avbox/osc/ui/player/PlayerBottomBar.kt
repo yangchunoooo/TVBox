@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,8 +59,6 @@ import com.github.avbox.osc.util.AppLog
 import com.github.avbox.osc.util.PlayerUtils.stringForTime
 
 private const val SEEK_MAX = 1000
-
-private const val SEEK_STEP_MS = 10_000L
 
 private val PreviewPlayPauseBox = 40.dp
 
@@ -119,13 +119,11 @@ fun PlayerBottomBar(
         }
 
         if (portraitActions) {
-            PlayerActionIcons(
+            PlayerTextActions(
                 actions = actions,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp),
-                size = if (state.previewMode) TopBarActionSize else playerDim(R.dimen.vs_70),
-                iconSize = if (state.previewMode) TopBarActionIconSize else playerDim(R.dimen.vs_50),
                 spread = true,
             )
         }
@@ -205,38 +203,85 @@ private fun PlayerActionRow(
     actions: PlayerActions,
     modifier: Modifier = Modifier,
 ) {
-    val actionBox = playerDim(R.dimen.vs_70)
-    val actionIcon = playerDim(R.dimen.vs_50)
     Row(
         modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PlayerTransportRow(state = state, actions = actions, modifier = Modifier.weight(1f))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(playerDim(R.dimen.vs_12)),
+        PlayerTransportRow(state = state, actions = actions)
+        Spacer(Modifier.width(playerDim(R.dimen.vs_15)))
+        PlayerTextActions(actions = actions, modifier = Modifier.weight(1f))
+    }
+}
+
+/** 播放器功能菜单: 纯文字两字按钮, 顺序由设置页的"播放器功能菜单排序"决定。 */
+@Composable
+private fun PlayerTextActions(
+    actions: PlayerActions,
+    modifier: Modifier = Modifier,
+    spread: Boolean = false,
+) {
+    val order = PlayerMenuConfig.order
+    if (spread) {
+        LazyRow(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(playerDim(R.dimen.vs_5)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TransportButton(
-                iconRes = R.drawable.player_ic_menu_episodes,
-                contentDescription = stringResource(R.string.detail_episodes),
-                box = actionBox,
-                iconSize = actionIcon,
-                enabled = state.controlsVisible,
-                onClick = actions::onEpisodeClicked,
-            )
-            TransportButton(
-                iconRes = R.drawable.player_ic_params,
-                contentDescription = stringResource(R.string.player_menu_more),
-                box = actionBox,
-                iconSize = actionIcon,
-                enabled = state.controlsVisible,
-                onClick = actions::onParamsClicked,
-            )
+            items(order.size) { index ->
+                PlayerTextActionItem(id = order[index], actions = actions)
+            }
+        }
+    } else {
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(playerDim(R.dimen.vs_5)),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            order.forEach { id ->
+                PlayerTextActionItem(id = id, actions = actions)
+            }
         }
     }
 }
 
-private const val TRANSPORT_COUNT = 5
+@Composable
+private fun PlayerTextActionItem(
+    id: String,
+    actions: PlayerActions,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(12.dp)
+    val onClick: () -> Unit = {
+        when (id) {
+            PlayerMenuConfig.EPISODES -> actions.onEpisodeClicked()
+            PlayerMenuConfig.PARAMS -> actions.onParamsClicked()
+            PlayerMenuConfig.CAST -> actions.onCastClicked()
+            PlayerMenuConfig.SUBTITLE -> actions.onSubtitleClicked()
+            PlayerMenuConfig.DANMU -> actions.onDanmuSettingClicked()
+            PlayerMenuConfig.AUDIO -> actions.onAudioTrackClicked()
+            PlayerMenuConfig.VIDEO -> actions.onVideoTrackClicked()
+            PlayerMenuConfig.TIME_START -> actions.onTimeStartClicked()
+            PlayerMenuConfig.TIME_END -> actions.onTimeEndClicked()
+        }
+    }
+    Box(
+        modifier = modifier
+            .height(playerDim(R.dimen.vs_40))
+            .tvFocusable(onClick = onClick, shape = shape)
+            .padding(horizontal = playerDim(R.dimen.vs_8)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(PlayerMenuConfig.labelRes(id)),
+            color = Color.White,
+            fontSize = playerTextSize(R.dimen.ts_20),
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
+    }
+}
+
+private const val TRANSPORT_COUNT = 3
 
 internal const val TRANSPORT_PLAY_PAUSE_TAG = "playerTransportPlayPause"
 
@@ -260,12 +305,12 @@ private fun PlayerTransportRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TransportButton(
-                iconRes = R.drawable.player_ic_replay_10,
-                contentDescription = stringResource(R.string.player_seek_back),
+                iconRes = R.drawable.player_ic_prev,
+                contentDescription = stringResource(R.string.player_prev_episode),
                 box = box,
                 iconSize = sideIcon,
                 enabled = state.controlsVisible,
-                onClick = { actions.onSeekRelative(-SEEK_STEP_MS) },
+                onClick = actions::onPreClicked,
             )
             TransportButton(
                 iconRes = if (playing) R.drawable.player_ic_pause else R.drawable.player_ic_play,
@@ -275,22 +320,6 @@ private fun PlayerTransportRow(
                 enabled = state.controlsVisible,
                 testTag = TRANSPORT_PLAY_PAUSE_TAG,
                 onClick = actions::onPlayPauseClicked,
-            )
-            TransportButton(
-                iconRes = R.drawable.player_ic_forward_10,
-                contentDescription = stringResource(R.string.player_seek_forward),
-                box = box,
-                iconSize = sideIcon,
-                enabled = state.controlsVisible,
-                onClick = { actions.onSeekRelative(SEEK_STEP_MS) },
-            )
-            TransportButton(
-                iconRes = R.drawable.player_ic_prev,
-                contentDescription = stringResource(R.string.player_prev_episode),
-                box = box,
-                iconSize = sideIcon,
-                enabled = state.controlsVisible,
-                onClick = actions::onPreClicked,
             )
             TransportButton(
                 iconRes = R.drawable.player_ic_next,

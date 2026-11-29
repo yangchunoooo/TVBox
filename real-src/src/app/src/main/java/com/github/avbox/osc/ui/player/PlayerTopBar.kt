@@ -156,7 +156,6 @@ internal const val TOP_BAR_BACK_TAG = "playerTopBarBack"
 @Composable
 fun PlayerTopBar(state: PlayerUiState, actions: PlayerActions) {
     val configuration = LocalConfiguration.current
-    val showActionsInTopBar = configuration.orientation != Configuration.ORIENTATION_PORTRAIT
     val rightVisible = state.topRightVisible && !state.previewMode
     val edge = playerEdgePadding()
     val topPad = if (state.previewMode) PreviewTopPadding else FullscreenTopPadding
@@ -292,9 +291,6 @@ fun PlayerTopBar(state: PlayerUiState, actions: PlayerActions) {
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1,
                             )
-                        }
-                        if (showActionsInTopBar) {
-                            PlayerActionIcons(actions = actions)
                         }
                     }
                 }

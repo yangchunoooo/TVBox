@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -31,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -57,6 +59,7 @@ import com.github.avbox.osc.ui.components.SettingsGroup
 import com.github.avbox.osc.ui.components.SettingsOptionMenuRow
 import com.github.avbox.osc.ui.components.SettingsRow
 import com.github.avbox.osc.ui.components.tvFocusable
+import com.github.avbox.osc.ui.player.PlayerMenuConfig
 import com.github.avbox.osc.ui.settings.UiSettingsState
 import com.github.avbox.osc.util.DefaultConfig
 import com.github.avbox.osc.util.HistoryHelper
@@ -314,6 +317,36 @@ fun SettingsPage(
                 }
             }
 
+            SettingsGroup(title = stringResource(R.string.settings_player_menu_order)) {
+                SettingsCard(SettingsCardPosition.SINGLE) {
+                    Text(
+                        text = stringResource(R.string.settings_player_menu_order_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                    PlayerMenuConfig.order.forEach { id ->
+                        PlayerMenuOrderRow(id)
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        TextButton(
+                            modifier = Modifier.tvFocusable(
+                                onClick = { PlayerMenuConfig.reset() },
+                                shape = androidx.compose.ui.graphics.RectangleShape,
+                            ),
+                            onClick = { PlayerMenuConfig.reset() },
+                        ) {
+                            Text(stringResource(R.string.settings_player_menu_reset))
+                        }
+                    }
+                }
+            }
+
             SettingsGroup(title = null) {
                 SettingsCard(SettingsCardPosition.FIRST) {
                     SettingsRow(
@@ -373,6 +406,47 @@ private fun AboutSheet(versionName: String, onDismiss: () -> Unit) {
 }
 
 private const val AboutSheetHeightFraction = 0.6f
+
+@Composable
+private fun PlayerMenuOrderRow(id: String) {
+    val canUp = PlayerMenuConfig.canMove(id, -1)
+    val canDown = PlayerMenuConfig.canMove(id, 1)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(PlayerMenuConfig.labelRes(id)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(
+            modifier = Modifier.tvFocusable(
+                onClick = { PlayerMenuConfig.move(id, -1) },
+                enabled = canUp,
+                shape = androidx.compose.ui.graphics.RectangleShape,
+            ),
+            enabled = canUp,
+            onClick = { PlayerMenuConfig.move(id, -1) },
+        ) {
+            Text(stringResource(R.string.player_menu_move_up))
+        }
+        TextButton(
+            modifier = Modifier.tvFocusable(
+                onClick = { PlayerMenuConfig.move(id, 1) },
+                enabled = canDown,
+                shape = androidx.compose.ui.graphics.RectangleShape,
+            ),
+            enabled = canDown,
+            onClick = { PlayerMenuConfig.move(id, 1) },
+        ) {
+            Text(stringResource(R.string.player_menu_move_down))
+        }
+    }
+}
 
 private const val GITHUB_REPO_URL = "https://github.com/XiaochangXu/AVBox"
 

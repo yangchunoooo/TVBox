@@ -173,6 +173,20 @@
     <string name="player_menu_params">Playback settings</string>
     <string name="player_menu_more">More</string>
     <string name="player_menu_parse">Parse</string>
+    <string name="player_menu_episodes_short">Episodes</string>
+    <string name="player_menu_params_short">Options</string>
+    <string name="player_menu_cast_short">Cast</string>
+    <string name="player_menu_subtitle_short">Subtitle</string>
+    <string name="player_menu_danmu_short">Danmaku</string>
+    <string name="player_menu_audio_short">Audio</string>
+    <string name="player_menu_video_short">Video</string>
+    <string name="player_menu_time_start_short">Intro</string>
+    <string name="player_menu_time_end_short">Outro</string>
+    <string name="settings_player_menu_order">Player menu order</string>
+    <string name="settings_player_menu_order_subtitle">Adjust the order of the player bottom buttons</string>
+    <string name="settings_player_menu_reset">Restore default order</string>
+    <string name="player_menu_move_up">Up</string>
+    <string name="player_menu_move_down">Down</string>
 
     <string name="player_params_speed">Speed</string>
     <string name="player_params_time">Opening &amp; ending</string>

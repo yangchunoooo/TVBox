@@ -374,8 +374,14 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
         val location = IntArray(2)
         view.getLocationInWindow(location)
         val x = (bounds.center.x - location[0]).coerceIn(4f, view.width - 4f)
-        val startY = (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
         val horizontal = direction == TvDirection.Left || direction == TvDirection.Right
+        // 纵向滚动固定从屏幕垂直中部起手: 焦点在最上/最下一行时, 控件中心可能贴边或落在顶栏上,
+        // 合成手势会被顶栏/边距吃掉, 导致只能向下滚、不能向上滚。中部的列表区域始终可接收滑动。
+        val startY = if (horizontal) {
+            (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
+        } else {
+            (view.height * 0.5f).coerceIn(4f, view.height - 4f)
+        }
         if (horizontal) {
             // 横向列表(分类胶囊/功能按钮): 滚约一个控件宽度, 让右侧还没组合的项露出来。
             val itemWidth = bounds.width.coerceAtLeast(view.width * 0.04f)
