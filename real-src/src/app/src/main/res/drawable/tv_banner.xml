@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android TV 桌面横幅(320x180)。手机端不使用。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#1B2A4A"
+                android:centerColor="#27407A"
+                android:endColor="#3E6FD8" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <item
+        android:width="180dp"
+        android:height="96dp"
+        android:gravity="center">
+        <bitmap
+            android:src="@mipmap/ic_launcher"
+            android:gravity="center" />
+    </item>
+</layer-list>
