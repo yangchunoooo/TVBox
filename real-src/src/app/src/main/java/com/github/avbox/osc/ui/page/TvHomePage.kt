@@ -77,6 +77,8 @@ import com.github.avbox.osc.ui.components.VodCard
 import com.github.avbox.osc.ui.components.VodCardMenu
 import com.github.avbox.osc.ui.components.VodCardStyle
 import com.github.avbox.osc.ui.components.rememberVodCardMenuState
+import com.github.avbox.osc.ui.components.TvFocusController
+import com.github.avbox.osc.ui.components.TvFocusLayer
 import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.player.CastSheet
 import java.text.SimpleDateFormat
@@ -116,6 +118,7 @@ fun TvHomePage(
     )
     var showSourceSheet by remember { mutableStateOf(false) }
     var castSheet by remember { mutableStateOf<CastSheetState?>(null) }
+    var showCastHint by remember { mutableStateOf(false) }
 
     val castMessage = stringResource(R.string.tv_home_cast_select_video)
     // 首页投屏: 直接对当前正在播放的内容发起 DLNA 投屏。
@@ -124,7 +127,8 @@ fun TvHomePage(
         val bridge = engine?.headlessBridge()
         val url = bridge?.currentUrl()
         if (engine == null || bridge == null || url.isNullOrEmpty()) {
-            Toast.makeText(context, castMessage, Toast.LENGTH_SHORT).show()
+            // 没有可投屏内容时也给出明确弹窗反馈, 避免遥控器按 OK 后看起来"无响应"。
+            showCastHint = true
         } else {
             castSheet = CastSheetState(
                 CastVideo(url, engine.controller().vod()?.name, null, bridge.currentPosition() / 1000L),
@@ -301,6 +305,35 @@ fun TvHomePage(
         VodCardMenu(vodMenu) { context.jumpToSearch(it) }
         castSheet?.let { sheet ->
             CastSheet(sheet) { castSheet = null }
+        }
+        if (showCastHint) {
+            TvFocusLayer("cast_hint") {
+                com.github.avbox.osc.ui.player.PlayerDialog(onDismiss = { showCastHint = false }) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 48.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = castMessage,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.height(20.dp))
+                        com.github.avbox.osc.ui.player.SheetButton(
+                            text = stringResource(R.string.common_confirm),
+                            onClick = { showCastHint = false },
+                            entry = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    LaunchedEffect(Unit) {
+                        delay(150)
+                        TvFocusController.focusDefault()
+                    }
+                }
+            }
         }
     }
 }

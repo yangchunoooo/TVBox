@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RectangleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -86,12 +87,7 @@ enum class SettingsCardPosition {
     LAST,
 }
 
-private fun shapeFor(position: SettingsCardPosition): Shape = when (position) {
-    SettingsCardPosition.SINGLE -> RoundedCornerShape(32.dp)
-    SettingsCardPosition.FIRST -> RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomEnd = 4.dp, bottomStart = 4.dp)
-    SettingsCardPosition.MIDDLE -> RoundedCornerShape(4.dp)
-    SettingsCardPosition.LAST -> RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomEnd = 32.dp, bottomStart = 32.dp)
-}
+private fun shapeFor(position: SettingsCardPosition): Shape = RectangleShape
 
 @Composable
 fun SettingsCard(
@@ -149,7 +145,7 @@ fun SettingsRow(
             .tvFocusable(
                 onClick = onClick,
                 enabled = enabled && onClick != null,
-                shape = RoundedCornerShape(12.dp),
+                shape = RectangleShape,
             )
             .heightIn(min = 64.dp)
             .then(
@@ -233,7 +229,7 @@ fun SettingsSliderRow(
             if (valueText != null) {
                 Spacer(Modifier.width(16.dp))
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RectangleShape,
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ) {
@@ -300,7 +296,7 @@ fun SettingsSwitchRow(
             .tvFocusable(
                 onClick = onCheckedChange?.let { toggle -> { toggle(!checked) } },
                 enabled = enabled && onCheckedChange != null,
-                shape = RoundedCornerShape(12.dp),
+                shape = RectangleShape,
             )
             .heightIn(min = 64.dp)
             .then(
@@ -340,7 +336,7 @@ fun SettingsOptionRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .tvFocusable(onClick = onClick, shape = RoundedCornerShape(12.dp))
+            .tvFocusable(onClick = onClick, shape = RectangleShape)
             .heightIn(min = 56.dp)
             .combinedClickable(
                 onClick = onClick,

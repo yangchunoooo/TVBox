@@ -262,7 +262,7 @@ fun SettingsPage(
                                 TextButton(
                                     modifier = Modifier.tvFocusable(
                                         onClick = { showClearCacheDialog = false },
-                                        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                                        shape = androidx.compose.foundation.shape.RectangleShape,
                                     ),
                                     onClick = { showClearCacheDialog = false },
                                 ) {
@@ -286,7 +286,7 @@ fun SettingsPage(
                                     modifier = Modifier.tvFocusable(
                                         onClick = clearCache,
                                         entry = true,
-                                        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                                        shape = androidx.compose.foundation.shape.RectangleShape,
                                     ),
                                     onClick = clearCache,
                                 ) {
@@ -412,7 +412,7 @@ fun TextEditDialog(
                 modifier = Modifier.tvFocusable(
                     onClick = submit,
                     entry = true,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                    shape = androidx.compose.foundation.shape.RectangleShape,
                 ),
                 onClick = submit,
             ) {
