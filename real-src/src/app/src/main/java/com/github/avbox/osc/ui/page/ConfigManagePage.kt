@@ -750,14 +750,25 @@ private fun AddSubscribeDialog(
         },
         confirmButton = {
             val dismissThen = LocalSheetDismissThen.current
+            // 保存按钮必须始终可被遥控器选中, 否则链接为空时(禁用态)会让用户觉得"选不到保存"。
+            // 是否可保存改为点击时校验, 不再用 enabled 把按钮从焦点体系里摘掉。
+            val doSave = {
+                if (url.isNotBlank()) {
+                    dismissThen { onSave(name.trim(), url.trim()) }
+                } else {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.dialog_api_url_hint),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
             TextButton(
                 modifier = Modifier.tvFocusable(
-                    onClick = { dismissThen { onSave(name.trim(), url.trim()) } },
-                    enabled = url.isNotBlank(),
+                    onClick = doSave,
                     shape = RoundedCornerShape(20.dp),
                 ),
-                onClick = { dismissThen { onSave(name.trim(), url.trim()) } },
-                enabled = url.isNotBlank(),
+                onClick = doSave,
             ) { Text(stringResource(R.string.common_save)) }
         },
     )
