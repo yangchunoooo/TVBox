@@ -730,10 +730,11 @@ internal fun PartitionSection(
                         .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    repeat(3) {
+                    // 占位骨架与真实海报同宽, 一屏 4 张, 避免加载时出现 3 个撑满宽度的巨大空白卡片。
+                    repeat(4) {
                         SkeletonBox(
                             modifier = Modifier
-                                .weight(1f)
+                                .width(cardWidth)
                                 .aspectRatio(2f / 3f)
                                 .clip(RoundedCornerShape(16.dp)),
                             shape = RoundedCornerShape(16.dp),

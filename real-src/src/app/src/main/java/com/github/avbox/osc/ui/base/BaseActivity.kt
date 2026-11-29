@@ -340,7 +340,7 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
         if (direction != TvDirection.Up && direction != TvDirection.Down) return false
         // 节流: 按住方向键连发时, 限制滚动手势频率, 避免一次按键窜过好几行甚至整页。
         val now = SystemClock.uptimeMillis()
-        if (now - lastGestureMs < 300L) return true
+        if (now - lastGestureMs < 180L) return true
         val bounds = TvFocusController.focusedBounds() ?: return false
         val view = findViewById<View>(R.id.compose_view) ?: return false
         if (view.width <= 0 || view.height <= 0) return false
@@ -358,27 +358,25 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
         view.postDelayed({
             TvFocusController.move(direction)
             ensureFocusedVisible(direction)
-        }, 160L)
+        }, 90L)
         return true
     }
 
     /**
-     * 向 ComposeView 派发一次合成滑动手势 (DOWN -> 多次 MOVE -> 终点停顿 -> UP)。
-     * 关键: 到达终点后在原地停顿若干帧再抬指, 让 VelocityTracker 测得的速度衰减到接近 0,
-     * Compose 就不会把它识别成 fling, 从而避免"按一下方向键一跃跳过整页"。
+     * 向 ComposeView 派发一次合成滑动手势 (DOWN -> 多次 MOVE -> CANCEL)。
+     * 关键: 用 ACTION_CANCEL 结束拖动。Compose 的 scrollable 收到 CANCEL 会立即停在当前位置,
+     * 不会产生 fling(惯性), 既避免"按一下方向键一跃跳过整页", 又比"原地停顿多帧再抬指"更轻量、更跟手。
      */
     private fun dispatchScrollGesture(view: View, x: Float, startY: Float, dy: Float) {
         val now = SystemClock.uptimeMillis()
-        val moveSteps = 10
-        val holdSteps = 6
-        val stepMs = 16L
+        val moveSteps = 6
+        val stepMs = 12L
         runCatching {
             val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, startY, 0)
             view.dispatchTouchEvent(down)
             down.recycle()
-            val total = moveSteps + holdSteps
-            for (i in 1..total) {
-                val y = if (i <= moveSteps) startY + dy * i / moveSteps else startY + dy
+            for (i in 1..moveSteps) {
+                val y = startY + dy * i / moveSteps
                 val move = MotionEvent.obtain(
                     now,
                     now + i * stepMs,
@@ -390,16 +388,16 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
                 view.dispatchTouchEvent(move)
                 move.recycle()
             }
-            val up = MotionEvent.obtain(
+            val cancel = MotionEvent.obtain(
                 now,
-                now + (total + 1) * stepMs,
-                MotionEvent.ACTION_UP,
+                now + (moveSteps + 1) * stepMs,
+                MotionEvent.ACTION_CANCEL,
                 x,
                 startY + dy,
                 0,
             )
-            view.dispatchTouchEvent(up)
-            up.recycle()
+            view.dispatchTouchEvent(cancel)
+            cancel.recycle()
         }
     }
 

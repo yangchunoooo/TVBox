@@ -163,7 +163,14 @@ fun TvHomePage(
                     ),
                 ) {
                     item(key = "header") {
-                        TvHomeHeader()
+                        TvHomeHeader(
+                            sourceName = currentSource?.name?.takeIf { it.isNotEmpty() }
+                                ?: stringResource(R.string.home_subscription_source),
+                            onSourceClick = {
+                                vm.refreshSubscribes()
+                                showSourceSheet = true
+                            },
+                        )
                     }
                     item(key = "primary_navigation") {
                         LazyRow(
@@ -177,18 +184,6 @@ fun TvHomePage(
                                     onClick = { vm.reload() },
                                     selected = true,
                                     entry = true,
-                                )
-                            }
-                            item(key = "source") {
-                                TvHomeCapsule(
-                                    text = currentSource?.name?.takeIf { it.isNotEmpty() }
-                                        ?: stringResource(R.string.home_subscription_source),
-                                    onClick = {
-                                        vm.refreshSubscribes()
-                                        showSourceSheet = true
-                                    },
-                                    trailingArrow = true,
-                                    modifier = Modifier.widthIn(max = 240.dp),
                                 )
                             }
                             items(sorts) { sort ->
@@ -353,7 +348,10 @@ private data class TvHomeAction(
 )
 
 @Composable
-private fun TvHomeHeader() {
+private fun TvHomeHeader(
+    sourceName: String,
+    onSourceClick: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -372,8 +370,41 @@ private fun TvHomeHeader() {
             fontWeight = FontWeight.Bold,
             color = TvHomeText,
         )
+        Spacer(Modifier.width(16.dp))
+        TvHomeSourceChip(text = sourceName, onClick = onSourceClick)
         Spacer(Modifier.weight(1f))
         TvHomeClock()
+    }
+}
+
+/** 顶栏资源名称标签: 点击切换到其它订阅源。 */
+@Composable
+private fun TvHomeSourceChip(text: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier = Modifier
+            .clip(shape)
+            .background(TvHomeCapsule)
+            .tvFocusable(onClick = onClick, shape = shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleSmall,
+            color = TvHomeSecondaryText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 260.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        Icon(
+            painter = painterResource(R.drawable.ic_arrow_down),
+            contentDescription = null,
+            tint = TvHomeSecondaryText,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }
 

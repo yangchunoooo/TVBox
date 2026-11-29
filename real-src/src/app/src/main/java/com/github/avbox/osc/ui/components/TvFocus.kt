@@ -66,9 +66,9 @@ object TvFocusController {
 
     private class Node(
         val id: String,
-        val scope: Int,
-        val layer: String,
-        val page: String,
+        var scope: Int,
+        var layer: String,
+        var page: String,
         var bounds: Rect,
         var enabled: Boolean,
         var entry: Boolean,
@@ -153,8 +153,28 @@ object TvFocusController {
         windowWidth: Float,
         focusedState: MutableState<Boolean>,
     ) {
+        // 快速路径: 节点已存在时只就地更新字段。滚动时每一帧每个可见控件都会回调整理,
+        // 如果每次都重新分配对象并跑一遍 defaultId() 全表扫描, 会造成明显掉帧卡顿。
         val existing = nodes[id]
-        val state = existing?.focusedState ?: focusedState
+        if (existing != null) {
+            existing.scope = scope
+            existing.layer = layer
+            existing.page = page
+            existing.bounds = bounds
+            existing.enabled = enabled
+            existing.entry = entry
+            existing.onClick = onClick
+            existing.windowWidth = windowWidth
+            if (focusedId == id) {
+                if (!enabled || scope != activeScope || layer != activeLayer()) {
+                    setFocused(defaultId())
+                } else {
+                    existing.focusedState.value = true
+                }
+            }
+            return
+        }
+        val state = focusedState
         val node = Node(id, scope, layer, page, bounds, enabled, entry, onClick, windowWidth, state)
         nodes[id] = node
         if (focusedId == id) {

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 冷启动闪屏: 深蓝渐变 + 居中 AVBox 图标。作为 windowBackground 在进程/首帧就绪前显示,
+     避免启动时长时间黑屏。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/splash_bg"
+                android:endColor="@color/splash_bg_bottom"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item
+        android:width="200dp"
+        android:height="200dp"
+        android:gravity="center"
+        android:drawable="@drawable/splash_icon_avbox" />
+</layer-list>

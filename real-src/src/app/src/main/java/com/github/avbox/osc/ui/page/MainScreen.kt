@@ -353,7 +353,9 @@ private fun MainContent() {
                     HorizontalPager(
                         state = pagerState,
                         userScrollEnabled = navAnimationEnabled && !isTv,
-                        beyondViewportPageCount = 3,
+                        // 首帧只组合当前页与相邻一页。之前一次性预组合 4 个页面(含庞大的设置页),
+                        // 在电视低性能 CPU 上会拖慢首帧导致长时间黑屏。
+                        beyondViewportPageCount = 1,
                         modifier = Modifier
                             .fillMaxSize()
                             .then(if (liquidGlassEnabled) Modifier else Modifier.padding(innerPadding)),
