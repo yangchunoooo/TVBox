@@ -86,7 +86,6 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
 
-private val TvHomeBackground = Color(0xFF07111F)
 private val TvHomeSurface = Color(0xFF0C192A)
 private val TvHomeCapsule = Color(0xFF14263B)
 private val TvHomeSelectedCapsule = Color(0xFF173F68)
@@ -148,10 +147,11 @@ fun TvHomePage(
         }
     }
 
+    // 首页背景与其它页面保持一致, 统一使用主题背景色。
+    val pageBackground = MaterialTheme.colorScheme.background
     val colorScheme = MaterialTheme.colorScheme.copy(
-        background = TvHomeBackground,
         onBackground = TvHomeText,
-        surface = TvHomeBackground,
+        surface = pageBackground,
         onSurface = TvHomeText,
         surfaceVariant = TvHomeCapsule,
         onSurfaceVariant = TvHomeSecondaryText,
@@ -163,7 +163,7 @@ fun TvHomePage(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(TvHomeBackground),
+                .background(pageBackground),
         ) {
             ProvideTmdbPosterLookup(vm) {
                 LazyColumn(
