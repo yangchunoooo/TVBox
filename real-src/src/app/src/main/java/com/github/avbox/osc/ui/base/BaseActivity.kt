@@ -301,35 +301,70 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
      * 避免 ComposeView 拿到焦点后"吞掉"按键却不做任何事。
      */
     /**
-     * 焦点走到列表末端时, 用一次合成滑动手势把列表滚一段。
-     * 自建焦点引擎只认识已组合的控件, 而 LazyColumn 不会组合屏幕外的行,
-     * 所以这里直接把列表拖动 1/3 屏, 让下面的控件重新组合出来。
+     * 焦点移动成功后, 若新焦点控件落在屏幕上下边缘之外, 用一次精确合成手势把它
+     * 刚好滚进可视区, 实现"按一下方向键只走一条"。部分盒子上 Compose 的
+     * bringIntoView 不生效, 这里作为兜底, 避免焦点跑到屏幕外看不见。
+     */
+    private fun ensureFocusedVisible(direction: TvDirection) {
+        if (direction != TvDirection.Up && direction != TvDirection.Down) return
+        val bounds = TvFocusController.focusedBounds() ?: return
+        val view = findViewById<View>(R.id.compose_view) ?: return
+        if (view.width <= 0 || view.height <= 0) return
+        val location = IntArray(2)
+        view.getLocationInWindow(location)
+        val top = bounds.top - location[1]
+        val bottom = bounds.bottom - location[1]
+        val margin = (view.height * 0.08f).coerceAtLeast(24f)
+        val distance = when (direction) {
+            TvDirection.Down -> (bottom - (view.height - margin)).coerceAtLeast(0f)
+            TvDirection.Up -> (margin - top).coerceAtLeast(0f)
+            else -> 0f
+        }
+        if (distance <= 0f) return
+        val x = (bounds.center.x - location[0]).coerceIn(4f, view.width - 4f)
+        val startY = (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
+        // 向下翻露出下方控件: 内容上移, 手指向上滑 (dy 为负), 反之亦然
+        val dy = if (direction == TvDirection.Down) -distance else distance
+        dispatchScrollGesture(view, x, startY, dy)
+    }
+
+    /**
+     * 焦点走到 LazyColumn 末端时(屏幕外的行还没组合出来), 滚动约一个控件高度,
+     * 让下一行重新组合出来再交给焦点引擎。只滚一行的高度, 不会一下跳过好几条。
      */
     private fun scrollListByGesture(direction: TvDirection): Boolean {
         if (direction != TvDirection.Up && direction != TvDirection.Down) return false
         val bounds = TvFocusController.focusedBounds() ?: return false
         val view = findViewById<View>(R.id.compose_view) ?: return false
         if (view.width <= 0 || view.height <= 0) return false
+        val itemHeight = bounds.height.coerceAtLeast(view.height * 0.06f)
+        val distance = (itemHeight * 1.3f).coerceAtMost(view.height * 0.25f)
         val location = IntArray(2)
         view.getLocationInWindow(location)
         val x = (bounds.center.x - location[0]).coerceIn(4f, view.width - 4f)
-        val y = (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
-        // 向下翻: 手指向上滑, 反之亦然
-        val sign = if (direction == TvDirection.Down) -1f else 1f
-        val distance = view.height / 3f
+        val startY = (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
+        val dy = if (direction == TvDirection.Down) -distance else distance
+        dispatchScrollGesture(view, x, startY, dy)
+        // 列表滚动后下一帧再尝试移动焦点: 一次按键既滚动又选中
+        view.postDelayed({ TvFocusController.move(direction) }, 120L)
+        return true
+    }
+
+    /** 向 ComposeView 派发一次合成滑动手势 (DOWN -> 多次 MOVE -> UP)。 */
+    private fun dispatchScrollGesture(view: View, x: Float, startY: Float, dy: Float) {
         val now = SystemClock.uptimeMillis()
-        val steps = 6
+        val steps = 8
         runCatching {
-            val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0)
+            val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, startY, 0)
             view.dispatchTouchEvent(down)
             down.recycle()
             for (i in 1..steps) {
                 val move = MotionEvent.obtain(
                     now,
-                    now + i * 16L,
+                    now + i * 12L,
                     MotionEvent.ACTION_MOVE,
                     x,
-                    y + sign * distance * i / steps,
+                    startY + dy * i / steps,
                     0,
                 )
                 view.dispatchTouchEvent(move)
@@ -337,18 +372,15 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
             }
             val up = MotionEvent.obtain(
                 now,
-                now + (steps + 1) * 16L,
+                now + (steps + 1) * 12L,
                 MotionEvent.ACTION_UP,
                 x,
-                y + sign * distance,
+                startY + dy,
                 0,
             )
             view.dispatchTouchEvent(up)
             up.recycle()
         }
-        // 列表滚动后下一帧再尝试移动焦点: 一次按键既滚动又选中
-        view.postDelayed({ TvFocusController.move(direction) }, 120L)
-        return true
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -370,10 +402,15 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
             if (direction != null) {
                 val moved = event.action == KeyEvent.ACTION_DOWN &&
                     TvFocusController.move(direction)
-                if (moved) return true
+                if (moved) {
+                    // 焦点已移到下一个控件: 若它落在屏幕外, 精确滚动刚好让它可见,
+                    // 实现按一下方向键只走一条, 不会一下跳过整页。
+                    if (event.action == KeyEvent.ACTION_DOWN) ensureFocusedVisible(direction)
+                    return true
+                }
                 if (TvFocusController.hasFocusInActiveScope()) {
-                    // 焦点已在列表末端: 合成一次滑动手势把列表滚一段,
-                    // 让屏幕外的控件重新组合出来, 再交给焦点引擎。
+                    // 焦点已在列表末端(LazyColumn 屏幕外的行还没组合出来):
+                    // 合成一次小幅度滑动手势滚出下一行, 再交给焦点引擎。
                     if (event.action == KeyEvent.ACTION_DOWN) {
                         scrollListByGesture(direction)
                     }

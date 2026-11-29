@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -302,6 +303,24 @@ object TvFocusController {
     /** 当前焦点控件的窗口坐标，供 Activity 在边界处做滚动兜底。 */
     fun focusedBounds(): Rect? = focusedId?.let { nodes[it]?.bounds }
 
+    /**
+     * 同步控件的可用状态。onGloballyPositioned 只在控件位置/尺寸变化时才回调,
+     * 若 enabled 在没有布局变化的前提下翻转(例如"保存"按钮从禁用变可用),
+     * 引擎里的旧值会一直留着, 导致该按钮永远无法被焦点选中。这里在每次重组时
+     * 把最新 enabled 推给引擎, 保证状态实时一致。
+     */
+    fun setEnabled(id: String, enabled: Boolean) {
+        val node = nodes[id] ?: return
+        if (node.enabled == enabled) return
+        node.enabled = enabled
+        val current = focusedId?.let { nodes[it] }
+        if (focusedId == id && !enabled) {
+            setFocused(defaultId())
+        } else if (current == null || !isUsable(current)) {
+            if (enabled) setFocused(defaultId())
+        }
+    }
+
     fun activate(): Boolean {        var node = focusedId?.let { nodes[it] }?.takeIf(::isUsable)
         if (node == null) {
             setFocused(defaultId())
@@ -399,6 +418,10 @@ fun Modifier.tvFocusable(
                 runCatching { bringIntoView.bringIntoView() }
             }
         }
+    }
+    // 每次重组都把最新 enabled 推给引擎, 避免 onGloballyPositioned 不回调时状态卡住。
+    SideEffect {
+        TvFocusController.setEnabled(nodeId, currentEnabled)
     }
 
     return this

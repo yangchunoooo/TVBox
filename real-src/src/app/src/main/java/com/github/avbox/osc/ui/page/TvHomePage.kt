@@ -280,7 +280,7 @@ fun TvHomePage(
                                 },
                                 onCardLongClick = { video -> vodMenu.show(video) },
                                 onRetry = { vm.loadHome() },
-                                cardWidth = 176.dp,
+                                cardWidth = 220.dp,
                             )
                         }
                         if (sortLoadFailed) {
@@ -318,7 +318,7 @@ fun TvHomePage(
                                     PartitionListActivity.startForPartition(context, partition.sort)
                                 },
                                 onRetry = { vm.retryPartition(partition) },
-                                cardWidth = 144.dp,
+                                cardWidth = 180.dp,
                             )
                         }
                     }
@@ -395,15 +395,15 @@ private fun TvHomeCapsule(
     entry: Boolean = false,
     trailingArrow: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(30.dp)
     Row(
         modifier = modifier
             .clip(shape)
             .background(if (selected) TvHomeSelectedCapsule else TvHomeCapsule)
             .tvFocusable(onClick = onClick, entry = entry, shape = shape)
             .clickable(onClick = onClick)
-            .heightIn(min = 44.dp)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .heightIn(min = 58.dp)
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -412,13 +412,13 @@ private fun TvHomeCapsule(
                 imageVector = icon,
                 contentDescription = null,
                 tint = TvHomeText,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(26.dp),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(10.dp))
         }
         Text(
             text = text,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = if (selected) TvHomeText else TvHomeSecondaryText,
             maxLines = 1,
@@ -426,12 +426,12 @@ private fun TvHomeCapsule(
             modifier = Modifier.weight(1f, fill = false),
         )
         if (trailingArrow) {
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_down),
                 contentDescription = null,
                 tint = TvHomeSecondaryText,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(22.dp),
             )
         }
     }
