@@ -15,6 +15,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,6 +25,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +52,7 @@ import com.github.avbox.osc.util.SearchSettingsState
 import com.github.avbox.osc.ui.components.AppTopBarScaffold
 import com.github.avbox.osc.ui.components.LoadState
 import com.github.avbox.osc.ui.components.LoadStateBox
+import com.github.avbox.osc.ui.components.PhoneScanDialog
 import com.github.avbox.osc.ui.components.ProvideTmdbPosterLookup
 import com.github.avbox.osc.ui.components.SearchField
 import com.github.avbox.osc.ui.components.VodCardMenu
@@ -117,6 +121,12 @@ fun SearchScreen(vm: SearchViewModel = rememberSearchViewModel()) {
         vm.search(t)
     }
 
+    var showScan by remember { mutableStateOf(false) }
+    // 手机扫码输入的搜索词直接提交。
+    LaunchedEffect(Unit) {
+        RemoteCommandBridge.search.collect { submit(it) }
+    }
+
     // 电视盒子通常没有可用输入法: 聚焦搜索框后按确认键打开全屏遥控键盘。
     val isTv = remember(context) { ScreenUtils.isTv(context) }
     val tvKeyboardTitle = stringResource(R.string.common_search)
@@ -155,13 +165,24 @@ fun SearchScreen(vm: SearchViewModel = rememberSearchViewModel()) {
                         }
                     ),
                 trailing = {
-                    LayoutSwitchAction(
-                        selected = resultLayout,
-                        onSelect = {
-                            resultLayout = it
-                            SearchSettingsState.resultLayout = it
-                        },
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            modifier = Modifier.tvFocusable(
+                                onClick = { showScan = true },
+                                shape = RoundedCornerShape(20.dp),
+                            ),
+                            onClick = { showScan = true },
+                        ) {
+                            Text(stringResource(R.string.phone_scan_search_action))
+                        }
+                        LayoutSwitchAction(
+                            selected = resultLayout,
+                            onSelect = {
+                                resultLayout = it
+                                SearchSettingsState.resultLayout = it
+                            },
+                        )
+                    }
                 },
             )
         },
@@ -229,6 +250,14 @@ fun SearchScreen(vm: SearchViewModel = rememberSearchViewModel()) {
     }
 
     val menuContext = LocalContext.current
+    if (showScan) {
+        PhoneScanDialog(
+            title = stringResource(R.string.phone_scan_search_title),
+            hint = stringResource(R.string.phone_scan_search_hint),
+            path = "/search",
+            onDismiss = { showScan = false },
+        )
+    }
     VodCardMenu(vodMenu) { menuContext.jumpToSearch(it) }
 }
 

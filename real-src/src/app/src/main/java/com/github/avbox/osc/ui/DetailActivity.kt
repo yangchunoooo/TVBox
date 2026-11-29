@@ -453,9 +453,19 @@ class DetailActivity : BaseActivity(), PageHost {
      * 控件已可见时交给焦点引擎在菜单内导航(由 super 处理)。
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-            val container = playContainer
-            if (container != null && container.remoteShowControls()) return true
+        val container = playContainer
+        if (event.action == KeyEvent.ACTION_DOWN && container != null) {
+            // 播放中控件隐藏时, 左右键直接快退/快进。必须在 super 之前处理,
+            // 否则 Compose 的焦点系统会先把方向键吞掉, 表现为遥控器左右键无效。
+            if (container.remoteDirectionsToPlayer()) {
+                when (event.keyCode) {
+                    KeyEvent.KEYCODE_DPAD_LEFT,
+                    KeyEvent.KEYCODE_MEDIA_REWIND -> if (container.remoteSeekBy(-10_000L)) return true
+                    KeyEvent.KEYCODE_DPAD_RIGHT,
+                    KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> if (container.remoteSeekBy(10_000L)) return true
+                }
+            }
+            if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && container.remoteShowControls()) return true
         }
         return super.dispatchKeyEvent(event)
     }

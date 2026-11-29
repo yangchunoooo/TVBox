@@ -47,6 +47,7 @@ class MainActivity : BaseActivity() {
         PermissionHelper.requestNotificationIfNeeded(this)
         // 尽早启动订阅配置加载(IO 线程, 幂等), 缩短进入首页后等待数据的黑屏/空白时间。
         com.github.avbox.osc.api.AppBootstrap.start()
+        RemoteCommandBridge.install()
         findViewById<ComposeView>(R.id.compose_view).setContent {
             AVBoxTheme {
                 MainScreen()

@@ -6,7 +6,6 @@
 
 package com.github.avbox.osc.ui.page
 
-import android.content.Intent
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
@@ -72,7 +71,6 @@ import com.github.avbox.osc.player.PlaybackService
 import com.github.avbox.osc.player.state.CastSheetState
 import com.github.avbox.osc.ui.ConfigManageActivity
 import com.github.avbox.osc.ui.PartitionListActivity
-import com.github.avbox.osc.ui.TvPushActivity
 import com.github.avbox.osc.ui.components.ProvideTmdbPosterLookup
 import com.github.avbox.osc.ui.components.SkeletonBox
 import com.github.avbox.osc.ui.components.VodCard
@@ -102,6 +100,7 @@ fun TvHomePage(
     onOpenLive: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenPush: () -> Unit,
 ) {
     val context = LocalContext.current
     val layoutDirection = LocalLayoutDirection.current
@@ -215,10 +214,8 @@ fun TvHomePage(
                                 R.string.source_push_agent,
                                 Icons.AutoMirrored.Filled.Send,
                                 {
-                                    // 扫码推送: 进入独立页面显示二维码, 手机上传文件到电视根目录。
-                                    context.startActivity(
-                                        Intent(context, TvPushActivity::class.java),
-                                    )
+                                    // 扫码推送: 在首页内直接显示二维码页面, 避免跨 Activity 启动无响应。
+                                    onOpenPush()
                                 },
                             ),
                             TvHomeAction(

@@ -74,6 +74,7 @@ import com.github.avbox.osc.ui.components.AppTopBarScaffold
 import com.github.avbox.osc.ui.components.LoadStateBox
 import com.github.avbox.osc.ui.components.LocalSheetDismiss
 import com.github.avbox.osc.ui.components.LocalSheetDismissThen
+import com.github.avbox.osc.ui.components.PhoneScanContent
 import com.github.avbox.osc.ui.components.SegmentOption
 import com.github.avbox.osc.ui.components.SettingsCard
 import com.github.avbox.osc.ui.components.SettingsCardPosition
@@ -639,6 +640,7 @@ private fun AddSubscribeDialog(
     val nameLabel = stringResource(R.string.config_field_name)
     val urlLabel = stringResource(R.string.config_field_url)
     var pendingField by remember { mutableStateOf<String?>(null) }
+    var showScan by remember { mutableStateOf(false) }
     val inputLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
     ) { result ->
@@ -712,7 +714,12 @@ private fun AddSubscribeDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .tvFocusable(
+                            onClick = { openTvInput("name", nameLabel, name) },
+                            shape = RoundedCornerShape(12.dp),
+                        ),
                     singleLine = true,
                     label = { Text(stringResource(R.string.config_field_name)) },
                 )
@@ -720,7 +727,12 @@ private fun AddSubscribeDialog(
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .tvFocusable(
+                            onClick = { openTvInput("url", urlLabel, url) },
+                            shape = RoundedCornerShape(12.dp),
+                        ),
                     singleLine = true,
                     label = { Text(stringResource(R.string.config_field_url)) },
                     supportingText = urlHint,
@@ -745,6 +757,23 @@ private fun AddSubscribeDialog(
                     ) {
                         Text(stringResource(R.string.tv_input_edit_url))
                     }
+                    TextButton(
+                        modifier = Modifier.tvFocusable(
+                            onClick = { showScan = !showScan },
+                            shape = RoundedCornerShape(20.dp),
+                        ),
+                        onClick = { showScan = !showScan },
+                    ) {
+                        Text(stringResource(R.string.phone_scan_add_action))
+                    }
+                }
+                if (showScan) {
+                    Spacer(Modifier.height(12.dp))
+                    PhoneScanContent(
+                        path = "/subscribe",
+                        hint = stringResource(R.string.phone_scan_add_hint),
+                        qrSize = 180,
+                    )
                 }
             }
         },

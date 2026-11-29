@@ -73,6 +73,7 @@ import com.github.avbox.osc.R
 import com.github.avbox.osc.server.ControlManager
 import com.github.avbox.osc.ui.LivePlayActivity
 import com.github.avbox.osc.ui.SearchActivity
+import com.github.avbox.osc.ui.TvPushScreen
 import com.github.avbox.osc.ui.components.AVBoxAlertDialog
 import com.github.avbox.osc.ui.components.LocalTopBarGlassPauseRecording
 import com.github.avbox.osc.ui.components.LocalTvFocusPage
@@ -81,6 +82,7 @@ import com.github.avbox.osc.ui.components.LocalSheetHost
 import com.github.avbox.osc.ui.components.SheetHost
 import com.github.avbox.osc.ui.components.SheetHostState
 import com.github.avbox.osc.ui.components.TvFocusController
+import com.github.avbox.osc.ui.components.TvFocusLayer
 import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.currentWindowWidthClass
 import com.github.avbox.osc.ui.navbar.FloatingNavBar
@@ -164,6 +166,15 @@ private fun MainContent() {
     }
     val homeViewModel: HomeViewModel = viewModel()
     var recordsMode by rememberSaveable { mutableStateOf(RecordsMode.History) }
+    var showPush by rememberSaveable { mutableStateOf(false) }
+    val closePush: () -> Unit = {
+        showPush = false
+        // 关闭推送层后把焦点还给首页, 避免遥控器按键落空。
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+            { TvFocusController.focusDefault() },
+            150L,
+        )
+    }
     // 遥控器(TV/盒子): 使用自建焦点引擎, 启动后把焦点落到导航栏第一项并显示描边。
     LaunchedEffect(Unit) {
         delay(600)
@@ -390,6 +401,7 @@ private fun MainContent() {
                                             context.startActivity(Intent(context, SearchActivity::class.java))
                                         },
                                         onOpenSettings = { selectTab(AppTab.SETTINGS.ordinal) },
+                                        onOpenPush = { showPush = true },
                                     )
                                 } else {
                                     HomePage(homeViewModel, pageContentPadding)
@@ -500,6 +512,13 @@ private fun MainContent() {
                             )
                         }
                     }
+                }
+            }
+            if (showPush) {
+                // 扫码推送页做在首页内部, 遥控器点击后立即可见, 返回键/返回按钮均可退出。
+                BackHandler { closePush() }
+                TvFocusLayer("tv_push_page") {
+                    TvPushScreen(onBack = closePush)
                 }
             }
             SheetHost(sheetHost)

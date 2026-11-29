@@ -202,6 +202,18 @@ class RemoteServer(port: Int, context: Context) : NanoHTTPD(port) {
                         "text/html; charset=utf-8",
                         PUSH_PAGE,
                     )
+                } else if (fileName == "/subscribe") {
+                    return NanoHTTPD.newFixedLengthResponse(
+                        NanoHTTPD.Response.Status.OK,
+                        "text/html; charset=utf-8",
+                        SUBSCRIBE_PAGE,
+                    )
+                } else if (fileName == "/search") {
+                    return NanoHTTPD.newFixedLengthResponse(
+                        NanoHTTPD.Response.Status.OK,
+                        "text/html; charset=utf-8",
+                        SEARCH_PAGE,
+                    )
                 } else if (fileName == "/dns-query") {
                     val name = session.parms["name"]
                     var rs = ByteArray(0)
@@ -238,6 +250,29 @@ class RemoteServer(port: Int, context: Context) : NanoHTTPD(port) {
                 // 手机扫码上传: 直接按原始字节流写盘, 避免 multipart 先缓存临时文件再拷贝。
                 if (fileName == "/upload") {
                     return handleUpload(session)
+                }
+                if (fileName == "/add-subscribe") {
+                    val name = session.parms["name"]?.trim().orEmpty()
+                    val url = session.parms["url"]?.trim().orEmpty()
+                    if (url.isEmpty()) {
+                        return createPlainTextResponse(NanoHTTPD.Response.Status.BAD_REQUEST, "missing url")
+                    }
+                    val ok = RemoteCommandPorts.ports?.addVodSubscribe(name, url) == true
+                    return createPlainTextResponse(
+                        if (ok) NanoHTTPD.Response.Status.OK else NanoHTTPD.Response.Status.INTERNAL_ERROR,
+                        if (ok) "ok" else "failed",
+                    )
+                }
+                if (fileName == "/search-text") {
+                    val q = session.parms["q"]?.trim().orEmpty()
+                    if (q.isEmpty()) {
+                        return createPlainTextResponse(NanoHTTPD.Response.Status.BAD_REQUEST, "missing q")
+                    }
+                    val ok = RemoteCommandPorts.ports?.submitSearch(q) == true
+                    return createPlainTextResponse(
+                        if (ok) NanoHTTPD.Response.Status.OK else NanoHTTPD.Response.Status.INTERNAL_ERROR,
+                        if (ok) "ok" else "failed",
+                    )
                 }
                 val files = HashMap<String, String>()
                 try {
@@ -475,6 +510,114 @@ class RemoteServer(port: Int, context: Context) : NanoHTTPD(port) {
         var serverPort = 9978
 
         private const val M3U8_SLOT_LIMIT = 4
+
+        private val SUBSCRIBE_PAGE = """
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<title>添加订阅</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;background:#0b1220;color:#e8eef8;min-height:100vh;padding:24px 18px 40px}
+h1{font-size:22px;margin-bottom:8px}
+.desc{color:#9fb0c6;font-size:14px;line-height:1.6;margin-bottom:18px}
+label{display:block;font-size:13px;color:#9fb0c6;margin:14px 0 6px}
+input{width:100%;height:48px;border:1px solid #2f4a6d;border-radius:12px;background:#101c2f;color:#e8eef8;font-size:16px;padding:0 14px}
+button{width:100%;height:52px;border:0;border-radius:14px;background:#2f7bff;color:#fff;font-size:17px;font-weight:600;margin-top:22px}
+button:disabled{background:#2a3b55;color:#8093ab}
+.tip{margin-top:16px;color:#6f839c;font-size:12px;line-height:1.6}
+.result{margin-top:16px;font-size:15px}
+</style>
+</head>
+<body>
+<h1>添加订阅</h1>
+<div class="desc">在手机上填写订阅名称和链接，提交后会直接添加到电视的订阅列表。</div>
+<label>名称</label>
+<input id="name" type="text" placeholder="例如：某某源"/>
+<label>链接</label>
+<input id="url" type="url" placeholder="http:// 或 https:// 开头的接口地址"/>
+<button id="submit" disabled>添加到电视</button>
+<div class="result" id="result"></div>
+<div class="tip">请保持手机与电视连接同一 Wi-Fi。</div>
+<script>
+var nameInput=document.getElementById('name');
+var urlInput=document.getElementById('url');
+var btn=document.getElementById('submit');
+var result=document.getElementById('result');
+function sync(){btn.disabled=urlInput.value.trim().length===0;}
+nameInput.addEventListener('input',sync);
+urlInput.addEventListener('input',sync);
+btn.addEventListener('click',function(){
+  var name=nameInput.value.trim();
+  var url=urlInput.value.trim();
+  if(!url)return;
+  btn.disabled=true;
+  result.textContent='提交中…';
+  fetch('/add-subscribe?name='+encodeURIComponent(name)+'&url='+encodeURIComponent(url),{method:'POST'})
+    .then(function(r){return r.text().then(function(t){return {ok:r.ok,body:t};});})
+    .then(function(res){
+      if(res.ok){result.textContent='已添加到电视';result.style.color='#2ecc71';nameInput.value='';urlInput.value='';}
+      else{result.textContent='添加失败，请重试';result.style.color='#ff5c5c';btn.disabled=false;}
+    })
+    .catch(function(){result.textContent='网络错误，请重试';result.style.color='#ff5c5c';btn.disabled=false;});
+});
+</script>
+</body>
+</html>
+"""
+
+        private val SEARCH_PAGE = """
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<title>手机搜索</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;background:#0b1220;color:#e8eef8;min-height:100vh;padding:24px 18px 40px}
+h1{font-size:22px;margin-bottom:8px}
+.desc{color:#9fb0c6;font-size:14px;line-height:1.6;margin-bottom:18px}
+input{width:100%;height:52px;border:1px solid #2f4a6d;border-radius:12px;background:#101c2f;color:#e8eef8;font-size:17px;padding:0 14px}
+button{width:100%;height:52px;border:0;border-radius:14px;background:#2f7bff;color:#fff;font-size:17px;font-weight:600;margin-top:18px}
+button:disabled{background:#2a3b55;color:#8093ab}
+.result{margin-top:16px;font-size:15px}
+.tip{margin-top:16px;color:#6f839c;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<h1>手机搜索</h1>
+<div class="desc">输入搜索词后，会立即在电视的搜索页发起搜索。</div>
+<input id="q" type="search" placeholder="输入要搜索的片名"/>
+<button id="send" disabled>发送到电视</button>
+<div class="result" id="result"></div>
+<div class="tip">请保持手机与电视连接同一 Wi-Fi，电视需停留在搜索页。</div>
+<script>
+var input=document.getElementById('q');
+var btn=document.getElementById('send');
+var result=document.getElementById('result');
+input.addEventListener('input',function(){btn.disabled=input.value.trim().length===0;});
+input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!btn.disabled)btn.click();});
+btn.addEventListener('click',function(){
+  var q=input.value.trim();
+  if(!q)return;
+  btn.disabled=true;
+  result.textContent='发送中…';
+  fetch('/search-text?q='+encodeURIComponent(q),{method:'POST'})
+    .then(function(r){return r.text().then(function(t){return {ok:r.ok,body:t};});})
+    .then(function(res){
+      if(res.ok){result.textContent='已发送到电视';result.style.color='#2ecc71';}
+      else{result.textContent='发送失败，请重试';result.style.color='#ff5c5c';}
+      btn.disabled=false;
+    })
+    .catch(function(){result.textContent='网络错误，请重试';result.style.color='#ff5c5c';btn.disabled=false;});
+});
+</script>
+</body>
+</html>
+"""
 
         private val PUSH_PAGE = """
 <!DOCTYPE html>

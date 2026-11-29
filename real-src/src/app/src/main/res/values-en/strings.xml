@@ -109,6 +109,13 @@
     <string name="tv_push_server_failed">Upload service is not running. Tap retry.</string>
     <string name="tv_push_retry">Retry</string>
     <string name="tv_push_back">Back</string>
+    <string name="phone_scan_add_title">Scan to add subscription</string>
+    <string name="phone_scan_add_hint">Keep your phone and TV on the same Wi-Fi, then scan to enter a name and URL</string>
+    <string name="phone_scan_add_action">Scan to add</string>
+    <string name="phone_scan_search_title">Scan to search</string>
+    <string name="phone_scan_search_hint">Keep your phone and TV on the same Wi-Fi, then scan to type your search</string>
+    <string name="phone_scan_search_action">Scan to type</string>
+    <string name="phone_scan_failed">Service is not running. Try again later.</string>
 
     <string name="search_settings">Search Settings</string>
     <string name="search_no_site">No search sites selected. Tick them in Search Settings on the Home page</string>

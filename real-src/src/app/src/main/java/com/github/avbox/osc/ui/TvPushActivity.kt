@@ -79,7 +79,7 @@ class TvPushActivity : BaseActivity() {
 }
 
 @Composable
-private fun TvPushScreen(onBack: () -> Unit) {
+internal fun TvPushScreen(onBack: () -> Unit) {
     var reload by remember { mutableStateOf(0) }
     var address by remember { mutableStateOf("") }
     var failed by remember { mutableStateOf(false) }
@@ -243,7 +243,7 @@ private fun TvPushScreen(onBack: () -> Unit) {
     }
 }
 
-private fun buildQrBitmap(text: String, sizePx: Int = 640): Bitmap {
+internal fun buildQrBitmap(text: String, sizePx: Int = 640): Bitmap {
     val hints = mapOf(
         EncodeHintType.MARGIN to 1,
         EncodeHintType.CHARACTER_SET to "UTF-8",

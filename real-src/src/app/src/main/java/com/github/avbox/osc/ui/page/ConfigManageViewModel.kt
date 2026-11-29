@@ -12,6 +12,7 @@ import com.github.avbox.osc.api.AppBootstrap
 import com.github.avbox.osc.api.ApiConfig
 import com.github.avbox.osc.api.ConfigRepository
 import com.github.avbox.osc.io.removeLocalCopy
+import com.github.avbox.osc.ui.RemoteCommandBridge
 import com.github.avbox.osc.util.ApiLineSignal
 import com.github.avbox.osc.boot.BootGuard
 import com.github.avbox.osc.util.AppContextHolder
@@ -146,6 +147,12 @@ class ConfigManageViewModel(
         viewModelScope.launch {
             AppBootstrap.state.collect { boot ->
                 if (boot is AppBootstrap.Boot.Ready) refreshActiveSnapshot()
+            }
+        }
+        // 手机扫码添加订阅后, 列表立即刷新。
+        viewModelScope.launch {
+            RemoteCommandBridge.subscribeVersion.collect {
+                _vodItems.value = loadSubscribes(SubscribeMode.Vod)
             }
         }
     }

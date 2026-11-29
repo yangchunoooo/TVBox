@@ -16,6 +16,7 @@ class SearchActivity : BaseActivity() {
 
     override fun init() {
         enableTransparentEdgeToEdge()
+        RemoteCommandBridge.install()
         findViewById<androidx.compose.ui.platform.ComposeView>(R.id.compose_view).setContent {
             AVBoxTheme {
                 SheetHostScaffold {

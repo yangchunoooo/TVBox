@@ -788,6 +788,13 @@ class PlayContainer(activity: Activity) : FrameLayout(activity), CustomAdapt, Pl
         return !ui.controlsVisible && !ui.overlayPanelOpen
     }
 
+    /** 遥控器快进/快退提示的自动隐藏。 */
+    private val seekHintHideRunnable = Runnable {
+        if (::playerController.isInitialized) {
+            playerController.getUiState().updateSeekHintVisible(false)
+        }
+    }
+
     /** 电视/遥控器:左右方向键快退/快进(毫秒)。无播放内核时返回 false。 */
     fun remoteSeekBy(deltaMs: Long): Boolean {
         val view = kernelView ?: return false
@@ -797,7 +804,15 @@ class PlayContainer(activity: Activity) : FrameLayout(activity), CustomAdapt, Pl
             if (target < 0L) target = 0L
             if (duration > 0L && target > duration) target = duration
             view.seekTo(target)
-            if (::playerController.isInitialized) playerController.toggleControlBar()
+            // 只在画面中央显示快进/快退提示, 不强制弹出控制栏, 这样连续按左右键可以持续拖动进度。
+            if (::playerController.isInitialized) {
+                val ui = playerController.getUiState()
+                ui.updateSeekHintForward(deltaMs > 0)
+                ui.updateSeekHintText(com.github.avbox.osc.util.PlayerUtils.stringForTime(target.toInt()))
+                ui.updateSeekHintVisible(true)
+                removeCallbacks(seekHintHideRunnable)
+                postDelayed(seekHintHideRunnable, 900L)
+            }
             true
         } catch (th: Throwable) {
             AppLog.e("PlayContainer", th)
