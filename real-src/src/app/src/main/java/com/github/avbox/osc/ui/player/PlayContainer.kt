@@ -35,7 +35,6 @@ import com.github.avbox.osc.player.danmu.DanmuLoadController
 import com.github.avbox.osc.player.state.CastSheetState
 import com.github.avbox.osc.player.state.PlayerUiState
 import com.github.avbox.osc.player.core.PlayState
-import com.github.avbox.osc.ui.components.TvFocusController
 import com.github.avbox.osc.util.HistoryHelper
 import com.github.avbox.osc.util.AppLog
 import me.jessyan.autosize.AutoSize
@@ -774,10 +773,6 @@ class PlayContainer(activity: Activity) : FrameLayout(activity), CustomAdapt, Pl
         if (ui.previewMode) return false
         if (ui.controlsVisible || ui.overlayPanelOpen) return false
         playerController.toggleControlBar()
-        // 唤出后把焦点落到菜单第一项, 避免遥控器还要先找焦点。
-        postDelayed({
-            TvFocusController.focusById(PlayerMenuConfig.FIRST_ITEM_ID)
-        }, 120L)
         return true
     }
 

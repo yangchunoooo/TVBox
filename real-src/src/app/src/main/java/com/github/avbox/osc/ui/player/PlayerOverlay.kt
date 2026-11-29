@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.github.avbox.osc.R
 import com.github.avbox.osc.ui.components.PlayerTvFocusGate
+import com.github.avbox.osc.ui.components.TvFocusController
 import com.github.avbox.osc.ui.components.tvFocusScope
 import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.player.state.ParamsChoice
@@ -73,6 +75,22 @@ fun PlayerOverlay(
                 state.timeMarkSheet != null,
             gateScope,
         )
+    }
+    // 控件从隐藏变为可见时, 遥控器焦点默认落到功能菜单第一项(等节点注册完成再落, 兼容慢设备)。
+    LaunchedEffect(state.controlsVisible) {
+        if (!state.controlsVisible || state.previewMode) return@LaunchedEffect
+        repeat(12) {
+            withFrameNanos { }
+            if (TvFocusController.focusById(PlayerMenuConfig.FIRST_ITEM_ID)) {
+                return@LaunchedEffect
+            }
+        }
+    }
+    // 遥控器在菜单里移动焦点时不断重置自动隐藏计时, 避免还在选择就被隐藏。
+    LaunchedEffect(TvFocusController.focusTick) {
+        if (TvFocusController.focusTick > 0 && !state.previewMode) {
+            actions.keepControlsAlive()
+        }
     }
     // 播放器界面销毁时必须复位全局门控, 否则其它页面会误以为播放器仍在拦截方向键。
     androidx.compose.runtime.DisposableEffect(gateScope, actions) {

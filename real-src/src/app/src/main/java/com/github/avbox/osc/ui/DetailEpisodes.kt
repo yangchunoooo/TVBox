@@ -410,6 +410,7 @@ internal fun EpisodeSheet(vm: DetailViewModel, slideFromEnd: Boolean, showQualit
                                 onClick = selectQuality,
                                 id = "episode_quality_$index",
                                 shape = RoundedCornerShape(20.dp),
+                                rowLockNav = true,
                             ),
                         )
                     }
@@ -436,6 +437,7 @@ internal fun EpisodeSheet(vm: DetailViewModel, slideFromEnd: Boolean, showQualit
                                 onClick = selectGroup,
                                 id = "episode_group_$index",
                                 shape = RoundedCornerShape(20.dp),
+                                rowLockNav = true,
                             ),
                         )
                     }
@@ -479,6 +481,8 @@ internal fun EpisodeSheet(vm: DetailViewModel, slideFromEnd: Boolean, showQualit
                                 id = "episode_$index",
                                 entry = index == playIndex,
                                 shape = RoundedCornerShape(12.dp),
+                                // 左右只在集数格子里横向移动, 不允许斜跳到上方的分组/清晰度行。
+                                rowLockNav = true,
                             ),
                         label = {
                             Text(

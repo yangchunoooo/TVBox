@@ -260,12 +260,18 @@ object TvFocusController {
         return list.minWithOrNull(compareBy({ it.bounds.top }, { it.bounds.left }))?.id
     }
 
+    /** 焦点变化计数, 播放器可据此重置"控件自动隐藏"计时。 */
+    var focusTick by mutableStateOf(0)
+        private set
+
     private fun setFocused(id: String?) {
         if (focusedId == id) return
         focusedId?.let { nodes[it]?.focusedState?.value = false }
         focusedId = id
         id?.let { nodes[it]?.focusedState?.value = true }
+        focusTick++
     }
+
 
     /** 把焦点落到入口(导航栏第一项)。 */
     fun focusDefault(): Boolean {
