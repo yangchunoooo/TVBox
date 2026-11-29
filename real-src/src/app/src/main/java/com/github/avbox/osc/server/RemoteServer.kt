@@ -356,7 +356,8 @@ class RemoteServer(port: Int, context: Context) : NanoHTTPD(port) {
             return createPlainTextResponse(NanoHTTPD.Response.Status.BAD_REQUEST, "missing file name")
         }
         val root = Environment.getExternalStorageDirectory()
-        val target = uniqueFile(File(root, safeName))
+        // 同名文件直接覆盖, 不再追加 (1)。
+        val target = File(root, safeName)
         val length = session.headers["content-length"]?.toLongOrNull() ?: -1L
         try {
             FileOutputStream(target).use { output ->
@@ -407,22 +408,6 @@ class RemoteServer(port: Int, context: Context) : NanoHTTPD(port) {
             }
         }
         return name
-    }
-
-    private fun uniqueFile(file: File): File {
-        if (!file.exists()) return file
-        val base = file.nameWithoutExtension
-        val ext = file.extension
-        var index = 1
-        while (index < 10000) {
-            val candidate = File(
-                file.parentFile,
-                if (ext.isEmpty()) "$base($index)" else "$base($index).$ext",
-            )
-            if (!candidate.exists()) return candidate
-            index++
-        }
-        return file
     }
 
     private fun escapeJson(text: String): String = buildString {
