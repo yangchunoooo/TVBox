@@ -42,6 +42,7 @@ import com.github.avbox.osc.dlna.DLNACastManager
 import com.github.avbox.osc.player.state.CastSheetState
 import com.github.avbox.osc.player.thirdparty.PlayerCatalog
 import com.github.avbox.osc.player.thirdparty.RemoteTVBox
+import com.github.avbox.osc.ui.components.TvFocusController
 import com.github.avbox.osc.ui.components.TvFocusLayer
 import com.github.avbox.osc.ui.theme.AVBoxTheme
 import com.github.avbox.osc.util.PermissionHelper
@@ -54,6 +55,11 @@ fun CastSheet(sheet: CastSheetState, onDismiss: () -> Unit) {
         // 独立焦点层: 遥控器只能在投屏弹窗内部选择设备, 不会跑到被遮挡的页面。
         TvFocusLayer("cast_sheet") {
             CastSheetContent(sheet, onDismiss)
+            // 弹窗打开后给一个默认焦点(设备/刷新), 否则遥控器按键会落空。
+            LaunchedEffect(Unit) {
+                delay(150)
+                TvFocusController.focusDefault()
+            }
         }
     }
 }
@@ -199,6 +205,7 @@ private fun CastSheetContent(sheet: CastSheetState, onDismiss: () -> Unit) {
                                 text = "${device.name}  ${if (device.type == CastDevice.TYPE_DLNA) "DLNA  " else "TVBox  "}${device.id}",
                                 onClick = { castToDevice(device, dismiss) },
                                 modifier = Modifier.fillMaxWidth(),
+                                entry = true,
                             )
                         }
                     }
@@ -255,8 +262,8 @@ private fun CastSheetContent(sheet: CastSheetState, onDismiss: () -> Unit) {
                                 }
                             }
                         }
-                    }, modifier = Modifier.weight(1f))
-                    SheetButton(text = stringResource(R.string.common_cancel), onClick = dismiss, modifier = Modifier.weight(1f))
+                    }, modifier = Modifier.weight(1f), entry = true)
+                    SheetButton(text = stringResource(R.string.common_cancel), onClick = dismiss, modifier = Modifier.weight(1f), entry = true)
                 }
                 Spacer(Modifier.height(playerDim(R.dimen.vs_24)))
             }

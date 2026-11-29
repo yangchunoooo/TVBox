@@ -214,6 +214,7 @@ internal fun SheetButton(
     contentPadding: Dp = 0.dp,
     @DrawableRes iconRes: Int? = null,
     onPressChange: ((Boolean) -> Unit)? = null,
+    entry: Boolean = false,
 ) {
     val container = if (selected) {
         MaterialTheme.colorScheme.primaryContainer
@@ -226,7 +227,7 @@ internal fun SheetButton(
         MaterialTheme.colorScheme.onSurface
     }
     val rowModifier = modifier
-        .tvFocusable(onClick = onClick, shape = ItemShape)
+        .tvFocusable(onClick = onClick, entry = entry, shape = ItemShape)
         .background(container, ItemShape)
         .pointerInput(onClick, onPressChange) {
             detectTapGestures(
