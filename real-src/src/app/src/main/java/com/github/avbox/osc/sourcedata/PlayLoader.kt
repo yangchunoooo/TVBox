@@ -35,7 +35,7 @@ class PlayLoader(
     private val preloadRequestSeq = AtomicInteger()
 
     private val rootJob = SupervisorJob()
-    private val requestScope: CoroutineScope by lazy { CoroutineScope(rootJob + Dispatchers.Main.immediate) }
+    private val requestScope: CoroutineScope by lazy { CoroutineScope(rootJob + Dispatchers.IO) }
 
     @Volatile
     private var playChain = SupervisorJob(rootJob)

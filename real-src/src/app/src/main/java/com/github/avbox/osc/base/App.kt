@@ -47,8 +47,8 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         bootLastMs = SystemClock.elapsedRealtime()
-        installStrictMode()
-        bootMark("installStrictMode")
+        // StrictMode 的磁盘/网络检测会在大量 KV/DB 访问时抓栈并写日志,
+        // 在电视低性能 CPU 上明显拖慢启动与加载。这里不再启用, 以保证流畅度。
         instance = this
         AppContextHolder.install(this)
         BootGuard.install()

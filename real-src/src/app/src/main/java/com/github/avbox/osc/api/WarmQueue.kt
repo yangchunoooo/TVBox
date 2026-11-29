@@ -18,6 +18,7 @@ class WarmQueue(private val owner: ApiConfig, private val spiderLoader: SpiderLo
 
     private companion object {
         private const val WARM_ITEM_TIMEOUT_MS = 10_000L
+        private const val WARM_START_DELAY_MS = 8_000L
     }
 
     private val warmExecutor: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "spider-warm") }
@@ -40,6 +41,10 @@ class WarmQueue(private val owner: ApiConfig, private val spiderLoader: SpiderLo
         warmExecutor.execute(Runnable {
             com.undcover.freedom.pyramid.PyToast.quiet = true
             try {
+                // 首页(尤其 py/jar 直连源)刚加载时, 预热 10 个搜索源会抢占 CPU/Python GIL,
+                // 导致首页很久才出内容。延后 8 秒, 让首页先完成首屏, 再预热搜索。
+                Thread.sleep(WARM_START_DELAY_MS)
+                if (generation != configGeneration.get()) return@Runnable
                 AppLog.i("echo-warm-spider start")
                 var eligibleCount = 0
                 for (source in sources) {

@@ -443,9 +443,9 @@ class HomeViewModel : ViewModel(), TmdbPosterCache {
     private fun armWatchdog() {
         watchdogJob?.cancel()
         watchdogJob = scope.launch {
-            // 网络超时为 10s, 这里留一点余量。超时后立即切到"加载失败/重试"状态,
-            // 避免个别源卡住时首页长时间停在骨架占位上("一直加载不出来")。
-            delay(15_000)
+            // 单次抓取有 15s 超时(源可配置更大), 且失败会自动重试一次。
+            // 看门狗要留足余量, 否则会在请求还在正常进行时误判"加载失败"。
+            delay(30_000)
             onHomeLoadTimeout()
         }
     }

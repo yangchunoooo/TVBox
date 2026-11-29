@@ -49,7 +49,10 @@ class SourceViewModel : ViewModel() {
 
     private val rootJob = SupervisorJob()
 
-    private val requestScope: CoroutineScope by lazy { CoroutineScope(rootJob + Dispatchers.Main.immediate) }
+    // 关键: 之前用 Dispatchers.Main.immediate, 所有 sort/list/detail 的解析、日志、缓存
+    // 等非网络代码都跑在主线程上, 资源一多就会卡住 UI、加载变慢。改到 IO 线程后
+    // 只有结果通过 tryEmit 回到 UI, 主线程不再被加载逻辑占用。
+    private val requestScope: CoroutineScope by lazy { CoroutineScope(rootJob + Dispatchers.IO) }
 
     @Volatile
     private var detailChain = SupervisorJob(rootJob)

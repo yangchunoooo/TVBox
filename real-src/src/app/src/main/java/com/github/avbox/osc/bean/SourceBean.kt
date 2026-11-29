@@ -105,5 +105,7 @@ class SourceBean {
     fun isDanmakuEnabled(): Boolean = danmaku != 0
 
 
-    fun playTimeoutSeconds(): Int = if (timeout > 0) Math.max(5, Math.min(60, timeout)) else 15
+    // 默认 20s: py 源首次加载要启动 Python 运行时、jar 源首次要加载类, 冷启动耗时明显,
+    // 原来 15s(且下限 5s)在低性能电视上容易在冷启动阶段就被判超时, 表现为"经常加载不出来"。
+    fun playTimeoutSeconds(): Int = if (timeout > 0) Math.max(8, Math.min(60, timeout)) else 20
 }

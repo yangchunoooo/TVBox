@@ -26,13 +26,24 @@ object LocalPySource {
 
     /** 统一的诊断日志：追加到手机 Download/avbox_py_error.txt，便于用户一键回传。 */
     fun diag(msg: String) {
+        // 异步写盘: 之前每次 sort/list 都在调用线程(可能主线程)上同步 appendText,
+        // 会阻塞加载并拖慢首页。这里改为单线程后台串行写入, 不影响主流程。
         try {
-            val dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
-            val f = File(dir, "avbox_py_error.txt")
-            val ts = java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())
-            f.appendText("[$ts] $msg\n")
+            diagExecutor.execute {
+                try {
+                    val dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+                    val f = File(dir, "avbox_py_error.txt")
+                    val ts = java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+                    f.appendText("[$ts] $msg\n")
+                } catch (ignored: Throwable) {
+                }
+            }
         } catch (ignored: Throwable) {
         }
+    }
+
+    private val diagExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "avbox-diag").apply { isDaemon = true }
     }
 
     /** 解析成本地可读文件的 file:// 地址；解析不到或文件不可读时返回 null。 */
