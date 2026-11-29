@@ -4,14 +4,18 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.util.TypedValue
 import androidx.annotation.DimenRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,9 +27,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -33,6 +40,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.github.avbox.osc.R
 import com.github.avbox.osc.ui.components.PlayerTvFocusGate
+import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.player.state.ParamsChoice
 import com.github.avbox.osc.player.state.PlayerActions
 import com.github.avbox.osc.player.state.PlayerUiState
@@ -90,6 +98,13 @@ fun PlayerOverlay(
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             PlayerBottomBar(state, actions)
+        }
+        if (!state.previewMode && state.controlsVisible) {
+            PlayerCenterPlayPause(
+                state = state,
+                actions = actions,
+                modifier = Modifier.align(Alignment.Center),
+            )
         }
         PlayerSlideHint(state)
         PlayerSeekHint(state)
@@ -213,6 +228,38 @@ internal fun playerTextSize(@DimenRes id: Int): TextUnit {
 @Composable
 internal fun playerEdgePadding(): Dp =
     if (LocalConfiguration.current.screenWidthDp >= 600) 48.dp else 16.dp
+
+/** 屏幕正中央的播放/暂停按钮: 遥控器与触屏都可直接操作。 */
+@Composable
+private fun PlayerCenterPlayPause(
+    state: PlayerUiState,
+    actions: PlayerActions,
+    modifier: Modifier = Modifier,
+) {
+    val playing = state.playbackActive
+    Box(
+        modifier = modifier
+            .size(playerDim(R.dimen.vs_70))
+            .background(Color.Black.copy(alpha = 0.38f), CircleShape)
+            .tvFocusable(
+                onClick = actions::onPlayPauseClicked,
+                enabled = state.controlsVisible,
+                shape = CircleShape,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(
+                if (playing) R.drawable.player_ic_pause else R.drawable.player_ic_play,
+            ),
+            contentDescription = stringResource(
+                if (playing) R.string.common_pause else R.string.common_play,
+            ),
+            colorFilter = ColorFilter.tint(Color.White),
+            modifier = Modifier.size(playerDim(R.dimen.vs_40)),
+        )
+    }
+}
 
 @Composable
 internal fun PlayerMenuButton(

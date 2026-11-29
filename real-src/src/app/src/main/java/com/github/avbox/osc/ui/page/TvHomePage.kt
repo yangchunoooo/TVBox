@@ -30,8 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -163,20 +161,21 @@ fun TvHomePage(
                         )
                     }
                     item(key = "primary_navigation") {
-                        LazyRow(
-                            modifier = Modifier.padding(bottom = 10.dp),
+                        // 分类使用 FlowRow 自动换行: 焦点到屏幕边缘不再依赖横向滚动, 所有分类都能到达。
+                        FlowRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            item(key = "home") {
-                                TvHomeCapsule(
-                                    text = stringResource(R.string.tab_home),
-                                    onClick = { vm.reload() },
-                                    selected = true,
-                                    entry = true,
-                                )
-                            }
-                            items(sorts) { sort ->
+                            TvHomeCapsule(
+                                text = stringResource(R.string.tab_home),
+                                onClick = { vm.reload() },
+                                selected = true,
+                                entry = true,
+                            )
+                            sorts.forEach { sort ->
                                 TvHomeCapsule(
                                     text = sort.name.orEmpty(),
                                     onClick = { PartitionListActivity.startForPartition(context, sort) },

@@ -187,6 +187,12 @@
     <string name="settings_player_menu_reset">Restore default order</string>
     <string name="player_menu_move_up">Up</string>
     <string name="player_menu_move_down">Down</string>
+    <string name="player_prev_short">Prev</string>
+    <string name="player_next_short">Next</string>
+    <string name="player_time_start_marked">Intro marked: %1$s, will skip automatically</string>
+    <string name="player_time_start_skipped">Intro skipped</string>
+    <string name="player_time_end_marked">Outro marked: %1$s, will skip automatically</string>
+    <string name="player_time_mark_failed">Cannot mark here. Try near the intro or outro.</string>
 
     <string name="player_params_speed">Speed</string>
     <string name="player_params_time">Opening &amp; ending</string>

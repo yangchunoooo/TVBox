@@ -281,11 +281,9 @@ private fun PlayerTextActionItem(
     }
 }
 
-private const val TRANSPORT_COUNT = 3
+private const val TRANSPORT_COUNT = 2
 
 internal const val TRANSPORT_PLAY_PAUSE_TAG = "playerTransportPlayPause"
-
-private const val TRANSPORT_SIDE_RATIO = 5f / 7f
 
 @Composable
 private fun PlayerTransportRow(
@@ -294,68 +292,43 @@ private fun PlayerTransportRow(
     modifier: Modifier = Modifier,
 ) {
     val gap = playerDim(R.dimen.vs_12)
-    val preferred = playerDim(R.dimen.vs_70)
-    BoxWithConstraints(modifier) {
-        val box = minOf(preferred, (maxWidth - gap * (TRANSPORT_COUNT - 1)) / TRANSPORT_COUNT)
-            .coerceAtLeast(1.dp)
-        val sideIcon = box * TRANSPORT_SIDE_RATIO
-        val playing = state.playbackActive
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(gap),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TransportButton(
-                iconRes = R.drawable.player_ic_prev,
-                contentDescription = stringResource(R.string.player_prev_episode),
-                box = box,
-                iconSize = sideIcon,
-                enabled = state.controlsVisible,
-                onClick = actions::onPreClicked,
-            )
-            TransportButton(
-                iconRes = if (playing) R.drawable.player_ic_pause else R.drawable.player_ic_play,
-                contentDescription = stringResource(if (playing) R.string.common_pause else R.string.common_play),
-                box = box,
-                iconSize = box,
-                enabled = state.controlsVisible,
-                testTag = TRANSPORT_PLAY_PAUSE_TAG,
-                onClick = actions::onPlayPauseClicked,
-            )
-            TransportButton(
-                iconRes = R.drawable.player_ic_next,
-                contentDescription = stringResource(R.string.player_next_episode),
-                box = box,
-                iconSize = sideIcon,
-                enabled = state.controlsVisible,
-                onClick = actions::onNextClicked,
-            )
-        }
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TransportTextButton(
+            text = stringResource(R.string.player_prev_short),
+            enabled = state.controlsVisible,
+            onClick = actions::onPreClicked,
+        )
+        TransportTextButton(
+            text = stringResource(R.string.player_next_short),
+            enabled = state.controlsVisible,
+            onClick = actions::onNextClicked,
+        )
     }
 }
 
 @Composable
-private fun TransportButton(
-    @DrawableRes iconRes: Int,
-    contentDescription: String,
-    box: Dp,
-    iconSize: Dp,
+private fun TransportTextButton(
+    text: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
-    testTag: String? = null,
 ) {
     Box(
         Modifier
-            .size(box)
-            .tvFocusable(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(12.dp)),
+            .height(playerDim(R.dimen.vs_40))
+            .tvFocusable(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(12.dp))
+            .padding(horizontal = playerDim(R.dimen.vs_8)),
         contentAlignment = Alignment.Center,
     ) {
-        Image(
-            painter = painterResource(iconRes),
-            contentDescription = contentDescription,
-            modifier = Modifier
-                .size(iconSize)
-                .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
-                .playerPressEffect(onTap = onClick),
+        Text(
+            text = text,
+            color = Color.White,
+            fontSize = playerTextSize(R.dimen.ts_20),
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
         )
     }
 }

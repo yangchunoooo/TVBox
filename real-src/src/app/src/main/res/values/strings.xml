@@ -187,6 +187,12 @@
     <string name="settings_player_menu_reset">恢复默认顺序</string>
     <string name="player_menu_move_up">上移</string>
     <string name="player_menu_move_down">下移</string>
+    <string name="player_prev_short">上集</string>
+    <string name="player_next_short">下集</string>
+    <string name="player_time_start_marked">已标记片头：%1$s，之后自动跳过</string>
+    <string name="player_time_start_skipped">已跳过片头</string>
+    <string name="player_time_end_marked">已标记片尾：%1$s，之后自动跳过</string>
+    <string name="player_time_mark_failed">当前位置无法标记，请播放到片头/片尾附近再试</string>
 
     <string name="player_params_speed">调整倍速</string>
     <string name="player_params_time">片头片尾</string>

@@ -13,6 +13,7 @@ import com.github.avbox.osc.player.state.PlayerActions
 import com.github.avbox.osc.player.state.SelectDialogState
 import com.github.avbox.osc.player.thirdparty.PlayerCatalog
 import com.github.avbox.osc.util.AppLog
+import com.github.avbox.osc.util.PlayerUtils
 import org.json.JSONException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -158,7 +159,31 @@ internal class PlayerActionsDelegate(private val host: VideoPlayerController) : 
 
     override fun onTimeStartClicked() {
         keepControlsAlive()
-        host.config.markTimeStart()
+        val snapshot = host.progressSnapshot()
+        if (snapshot == null || snapshot.durationMs <= 0) {
+            toast(host.context.getString(R.string.player_time_mark_failed))
+            return
+        }
+        val current = snapshot.positionMs
+        val marked = (host.playerConfig?.optInt("st", 0) ?: 0) * 1000
+        // 已有片头标记且当前仍在片头范围内: 立即跳过, 让点击马上有反馈。
+        if (marked > 0 && current + 3000 < marked) {
+            host.videoView?.seekTo(marked.toLong())
+            host.state.updatePosition(marked)
+            toast(host.context.getString(R.string.player_time_start_skipped))
+            return
+        }
+        if (current > snapshot.durationMs / 2) {
+            toast(host.context.getString(R.string.player_time_mark_failed))
+            return
+        }
+        host.config.setTimeMark("st", current / 1000)
+        toast(
+            host.context.getString(
+                R.string.player_time_start_marked,
+                PlayerUtils.stringForTime(current),
+            ),
+        )
     }
 
     override fun onTimeStartLongClicked() {
@@ -167,7 +192,29 @@ internal class PlayerActionsDelegate(private val host: VideoPlayerController) : 
 
     override fun onTimeEndClicked() {
         keepControlsAlive()
-        host.config.markTimeEnd()
+        val snapshot = host.progressSnapshot()
+        if (snapshot == null || snapshot.durationMs <= 0) {
+            toast(host.context.getString(R.string.player_time_mark_failed))
+            return
+        }
+        val current = snapshot.positionMs
+        val duration = snapshot.durationMs
+        if (current < duration / 2) {
+            toast(host.context.getString(R.string.player_time_mark_failed))
+            return
+        }
+        val remainMs = (duration - current).coerceAtLeast(0)
+        host.config.setTimeMark("et", remainMs / 1000)
+        toast(
+            host.context.getString(
+                R.string.player_time_end_marked,
+                PlayerUtils.stringForTime(remainMs),
+            ),
+        )
+    }
+
+    private fun toast(text: String) {
+        Toast.makeText(host.context, text, Toast.LENGTH_SHORT).show()
     }
 
     override fun onTimeEndLongClicked() {
