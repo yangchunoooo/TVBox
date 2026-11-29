@@ -439,6 +439,18 @@ class DetailActivity : BaseActivity(), PageHost {
     }
 
     /**
+     * 播放中按下方向键: 若播放控件已隐藏, 唤出功能控制栏并消费按键;
+     * 控件已可见时交给焦点引擎在菜单内导航(由 super 处理)。
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+            val container = playContainer
+            if (container != null && container.remoteShowControls()) return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    /**
      * 电视/遥控器按键:OK 键播放暂停、左右键快退快进。
      * Compose 弹层/列表持有焦点时会自行消费方向键,只有播放器未被消费的按键才走到这里。
      */

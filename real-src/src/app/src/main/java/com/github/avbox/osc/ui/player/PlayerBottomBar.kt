@@ -220,6 +220,7 @@ private fun PlayerActionRow(
                 contentDescription = stringResource(R.string.detail_episodes),
                 box = actionBox,
                 iconSize = actionIcon,
+                enabled = state.controlsVisible,
                 onClick = actions::onEpisodeClicked,
             )
             TransportButton(
@@ -227,6 +228,7 @@ private fun PlayerActionRow(
                 contentDescription = stringResource(R.string.player_menu_more),
                 box = actionBox,
                 iconSize = actionIcon,
+                enabled = state.controlsVisible,
                 onClick = actions::onParamsClicked,
             )
         }
@@ -261,6 +263,7 @@ private fun PlayerTransportRow(
                 contentDescription = stringResource(R.string.player_seek_back),
                 box = box,
                 iconSize = sideIcon,
+                enabled = state.controlsVisible,
                 onClick = { actions.onSeekRelative(-SEEK_STEP_MS) },
             )
             TransportButton(
@@ -268,6 +271,7 @@ private fun PlayerTransportRow(
                 contentDescription = stringResource(if (playing) R.string.common_pause else R.string.common_play),
                 box = box,
                 iconSize = box,
+                enabled = state.controlsVisible,
                 testTag = TRANSPORT_PLAY_PAUSE_TAG,
                 onClick = actions::onPlayPauseClicked,
             )
@@ -276,6 +280,7 @@ private fun PlayerTransportRow(
                 contentDescription = stringResource(R.string.player_seek_forward),
                 box = box,
                 iconSize = sideIcon,
+                enabled = state.controlsVisible,
                 onClick = { actions.onSeekRelative(SEEK_STEP_MS) },
             )
             TransportButton(
@@ -283,6 +288,7 @@ private fun PlayerTransportRow(
                 contentDescription = stringResource(R.string.player_prev_episode),
                 box = box,
                 iconSize = sideIcon,
+                enabled = state.controlsVisible,
                 onClick = actions::onPreClicked,
             )
             TransportButton(
@@ -290,6 +296,7 @@ private fun PlayerTransportRow(
                 contentDescription = stringResource(R.string.player_next_episode),
                 box = box,
                 iconSize = sideIcon,
+                enabled = state.controlsVisible,
                 onClick = actions::onNextClicked,
             )
         }
@@ -303,12 +310,13 @@ private fun TransportButton(
     box: Dp,
     iconSize: Dp,
     onClick: () -> Unit,
+    enabled: Boolean = true,
     testTag: String? = null,
 ) {
     Box(
         Modifier
             .size(box)
-            .tvFocusable(onClick = onClick, shape = RoundedCornerShape(12.dp)),
+            .tvFocusable(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center,
     ) {
         Image(

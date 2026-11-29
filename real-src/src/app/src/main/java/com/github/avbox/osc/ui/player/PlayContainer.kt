@@ -761,6 +761,21 @@ class PlayContainer(activity: Activity) : FrameLayout(activity), CustomAdapt, Pl
         }
     }
 
+    /**
+     * 电视/遥控器:按下方向键时若播放控件已隐藏, 则唤出控制栏。
+     * 返回 true 表示本次按键已用于"唤出菜单"; 控件已经可见时返回 false,
+     * 让按键继续交给焦点引擎在菜单内导航。预览(小窗)模式下不拦截。
+     */
+    fun remoteShowControls(): Boolean {
+        if (!::playerController.isInitialized) return false
+        if (!isPlaybackActive()) return false
+        val ui = playerController.getUiState()
+        if (ui.previewMode) return false
+        if (ui.controlsVisible || ui.overlayPanelOpen) return false
+        playerController.toggleControlBar()
+        return true
+    }
+
     /** 电视/遥控器:左右方向键快退/快进(毫秒)。无播放内核时返回 false。 */
     fun remoteSeekBy(deltaMs: Long): Boolean {
         val view = kernelView ?: return false

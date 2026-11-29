@@ -28,6 +28,7 @@ import androidx.lifecycle.repeatOnLifecycle
 
 import com.github.avbox.osc.R
 import com.github.avbox.osc.ui.WindowSize
+import com.github.avbox.osc.ui.components.PlayerTvFocusGate
 import com.github.avbox.osc.ui.components.TvDirection
 import com.github.avbox.osc.ui.components.TvFocusController
 import com.github.avbox.osc.ui.settings.UiSettingsState
@@ -309,6 +310,9 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
      * bringIntoView 不生效, 这里作为兜底, 避免焦点跑到屏幕外看不见。
      */
     private fun ensureFocusedVisible(direction: TvDirection) {
+        // 播放器控件/面板可见时, 方向键只在控件间导航, 不要对播放画面派发滑动手势
+        // (否则会被播放器识别成亮度/音量手势)。
+        if (PlayerTvFocusGate.active) return
         if (direction != TvDirection.Up && direction != TvDirection.Down &&
             direction != TvDirection.Left && direction != TvDirection.Right
         ) {
@@ -354,6 +358,8 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
      * 让下一项重新组合出来再交给焦点引擎。只滚一项, 不会一下跳过好几条。
      */
     private fun scrollListByGesture(direction: TvDirection): Boolean {
+        // 播放器菜单可见时没有可滚动的列表, 直接消费按键, 避免误触发亮度/音量手势。
+        if (PlayerTvFocusGate.active) return true
         if (direction != TvDirection.Up && direction != TvDirection.Down &&
             direction != TvDirection.Left && direction != TvDirection.Right
         ) {
