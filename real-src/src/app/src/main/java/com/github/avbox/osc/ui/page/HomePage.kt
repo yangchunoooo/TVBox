@@ -15,6 +15,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -45,6 +47,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -536,11 +539,7 @@ internal fun HomeSourceSheet(
         var query by remember { mutableStateOf("") }
         val filtered = remember(sources, query) { SiteSearch.filter(sources, query) }
         val subscribeOptions = remember(subscribes) { subscribes.map { it.name.ifEmpty { it.url } } }
-        val listState = rememberLazyListState()
-        val selectedIndex = filtered.indexOfFirst { it.key == currentSource?.key }
-        LaunchedEffect(query.isEmpty()) {
-            if (query.isEmpty() && selectedIndex > 0) listState.scrollToItem(selectedIndex)
-        }
+        val scrollState = rememberScrollState()
         fun switchSubscribe(item: SubscribeSource) {
             if (vm.isSubscribeDisabled(item)) {
                 Toast.makeText(context, R.string.toast_source_auto_disabled, Toast.LENGTH_LONG).show()
@@ -570,74 +569,102 @@ internal fun HomeSourceSheet(
                 }
             },
         )
-        LazyColumn(
-            state = listState,
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 420.dp)
+                .verticalScroll(scrollState)
                 .clearFocusOnDrag(focusManager)
                 .pointerInput(focusManager) {
                     detectTapGestures(onTap = { focusManager.clearFocus() })
-                },
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                }
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
             if (filtered.isEmpty()) {
-                item {
-                    LoadStateBox(
-                        state = LoadState.Empty,
-                        emptyText = stringResource(
-                            if (query.isEmpty()) R.string.config_empty_subscribe else R.string.home_site_search_empty,
-                        ),
-                        errorText = "",
-                        retryText = "",
-                        emptyIconRes = R.drawable.ic_empty_record,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(160.dp),
-                    )
+                LoadStateBox(
+                    state = LoadState.Empty,
+                    emptyText = stringResource(
+                        if (query.isEmpty()) R.string.config_empty_subscribe else R.string.home_site_search_empty,
+                    ),
+                    errorText = "",
+                    retryText = "",
+                    emptyIconRes = R.drawable.ic_empty_record,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp),
+                )
+            }
+            filtered.chunked(4).forEach { rowItems ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    rowItems.forEach { bean ->
+                        SourceGridCell(
+                            name = bean.name ?: bean.key.orEmpty(),
+                            selected = bean.key == currentSource?.key,
+                            onClick = {
+                                if (bean.key != currentSource?.key) vm.switchSource(bean)
+                                dismissAnimated()
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    repeat(4 - rowItems.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            itemsIndexed(filtered) { index, bean ->
-                val selected = bean.key == currentSource?.key
+            SettingsGroup(title = null, modifier = Modifier.padding(top = 12.dp)) {
                 SettingsCard(
-                    position = when {
-                        filtered.size == 1 -> SettingsCardPosition.SINGLE
-                        index == 0 -> SettingsCardPosition.FIRST
-                        index == filtered.size - 1 -> SettingsCardPosition.LAST
-                        else -> SettingsCardPosition.MIDDLE
-                    },
-                    modifier = Modifier.padding(bottom = if (index == filtered.lastIndex) 0.dp else 2.dp),
+                    position = SettingsCardPosition.SINGLE,
                     color = MaterialTheme.colorScheme.surfaceBright,
                 ) {
-                    SettingsOptionRow(
-                        title = bean.name ?: bean.key.orEmpty(),
-                        selected = selected,
+                    SettingsRow(
+                        title = stringResource(R.string.settings_config_manage),
                         onClick = {
-                            if (!selected) {
-                                vm.switchSource(bean)
-                            }
                             dismissAnimated()
+                            ConfigManageActivity.start(context)
                         },
                     )
                 }
             }
-            item {
-                SettingsGroup(title = null, modifier = Modifier.padding(top = 20.dp)) {
-                    SettingsCard(
-                        position = SettingsCardPosition.SINGLE,
-                        color = MaterialTheme.colorScheme.surfaceBright,
-                    ) {
-                        SettingsRow(
-                            title = stringResource(R.string.settings_config_manage),
-                            onClick = {
-                                dismissAnimated()
-                                ConfigManageActivity.start(context)
-                            },
-                        )
-                    }
-                }
-            }
         }
+    }
+}
+
+/** 订阅源网格单元: 一排放 4 个, 名称 + 选中圆点。 */
+@Composable
+private fun SourceGridCell(
+    name: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        modifier = modifier
+            .height(72.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceBright)
+            .tvFocusable(onClick = onClick, shape = shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = name,
+            style = MaterialTheme.typography.titleSmall,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
