@@ -72,6 +72,8 @@ object TvFocusController {
         var bounds: Rect,
         var enabled: Boolean,
         var entry: Boolean,
+        /** 该控件不参与其它区域的上下导航(例如左侧资源栏), 避免从内容区按下键时斜跳到侧栏。 */
+        var skipVertical: Boolean,
         var onClick: (() -> Unit)?,
         var windowWidth: Float,
         val focusedState: MutableState<Boolean>,
@@ -149,6 +151,7 @@ object TvFocusController {
         bounds: Rect,
         enabled: Boolean,
         entry: Boolean,
+        skipVertical: Boolean = false,
         onClick: (() -> Unit)?,
         windowWidth: Float,
         focusedState: MutableState<Boolean>,
@@ -163,6 +166,7 @@ object TvFocusController {
             existing.bounds = bounds
             existing.enabled = enabled
             existing.entry = entry
+            existing.skipVertical = skipVertical
             existing.onClick = onClick
             existing.windowWidth = windowWidth
             if (focusedId == id) {
@@ -175,7 +179,7 @@ object TvFocusController {
             return
         }
         val state = focusedState
-        val node = Node(id, scope, layer, page, bounds, enabled, entry, onClick, windowWidth, state)
+        val node = Node(id, scope, layer, page, bounds, enabled, entry, skipVertical, onClick, windowWidth, state)
         nodes[id] = node
         if (focusedId == id) {
             state.value = true
@@ -264,10 +268,13 @@ object TvFocusController {
         }
         val cx = current.bounds.center.x
         val cy = current.bounds.center.y
+        val vertical = direction == TvDirection.Up || direction == TvDirection.Down
         var best: Node? = null
         var bestScore = Float.MAX_VALUE
         for (node in list) {
             if (node.id == current.id) continue
+            // 从内容区上下移动时跳过侧栏控件, 只有已经位于侧栏时才允许在侧栏内上下选择。
+            if (vertical && node.skipVertical && !current.skipVertical) continue
             val dx = node.bounds.center.x - cx
             val dy = node.bounds.center.y - cy
             val primary: Float
@@ -407,6 +414,7 @@ fun Modifier.tvFocusable(
     entry: Boolean = false,
     shape: Shape = RoundedCornerShape(12.dp),
     id: String? = null,
+    skipVerticalNav: Boolean = false,
 ): Modifier {
     val scope = LocalContext.current.tvFocusScope()
     val layer = LocalTvFocusLayer.current
@@ -443,6 +451,7 @@ fun Modifier.tvFocusable(
                 bounds = bounds,
                 enabled = currentEnabled,
                 entry = entry,
+                skipVertical = skipVerticalNav,
                 onClick = { currentOnClick?.invoke() },
                 windowWidth = widthPx,
                 focusedState = focusedState,

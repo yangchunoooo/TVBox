@@ -65,10 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.avbox.osc.R
-import com.github.avbox.osc.bean.CastVideo
 import com.github.avbox.osc.bean.Movie
-import com.github.avbox.osc.player.PlaybackService
-import com.github.avbox.osc.player.state.CastSheetState
 import com.github.avbox.osc.ui.ConfigManageActivity
 import com.github.avbox.osc.ui.PartitionListActivity
 import com.github.avbox.osc.ui.components.ProvideTmdbPosterLookup
@@ -77,10 +74,7 @@ import com.github.avbox.osc.ui.components.VodCard
 import com.github.avbox.osc.ui.components.VodCardMenu
 import com.github.avbox.osc.ui.components.VodCardStyle
 import com.github.avbox.osc.ui.components.rememberVodCardMenuState
-import com.github.avbox.osc.ui.components.TvFocusController
-import com.github.avbox.osc.ui.components.TvFocusLayer
 import com.github.avbox.osc.ui.components.tvFocusable
-import com.github.avbox.osc.ui.player.CastSheet
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -102,6 +96,7 @@ fun TvHomePage(
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPush: () -> Unit,
+    onOpenCast: () -> Unit,
 ) {
     val context = LocalContext.current
     val layoutDirection = LocalLayoutDirection.current
@@ -116,24 +111,6 @@ fun TvHomePage(
         onCollectToggle = vm::toggleVideoCollect,
     )
     var showSourceSheet by remember { mutableStateOf(false) }
-    var castSheet by remember { mutableStateOf<CastSheetState?>(null) }
-    var showCastHint by remember { mutableStateOf(false) }
-
-    val castMessage = stringResource(R.string.tv_home_cast_select_video)
-    // 首页投屏: 直接对当前正在播放的内容发起 DLNA 投屏。
-    val openCast: () -> Unit = {
-        val engine = PlaybackService.peek()
-        val bridge = engine?.headlessBridge()
-        val url = bridge?.currentUrl()
-        if (engine == null || bridge == null || url.isNullOrEmpty()) {
-            // 没有可投屏内容时也给出明确弹窗反馈, 避免遥控器按 OK 后看起来"无响应"。
-            showCastHint = true
-        } else {
-            castSheet = CastSheetState(
-                CastVideo(url, engine.controller().vod()?.name, null, bridge.currentPosition() / 1000L),
-            ) {}
-        }
-    }
 
     LaunchedEffect(vm) {
         vm.pageErrorEvents.collect { msg ->
@@ -225,7 +202,7 @@ fun TvHomePage(
                             TvHomeAction(
                                 R.string.common_cast,
                                 Icons.Filled.Cast,
-                                openCast,
+                                onOpenCast,
                             ),
                             TvHomeAction(R.string.tv_home_settings, Icons.Filled.Settings, onOpenSettings),
                         )
@@ -303,38 +280,6 @@ fun TvHomePage(
             )
         }
         VodCardMenu(vodMenu) { context.jumpToSearch(it) }
-        castSheet?.let { sheet ->
-            CastSheet(sheet) { castSheet = null }
-        }
-        if (showCastHint) {
-            TvFocusLayer("cast_hint") {
-                com.github.avbox.osc.ui.player.PlayerDialog(onDismiss = { showCastHint = false }) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 48.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = castMessage,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Spacer(Modifier.height(20.dp))
-                        com.github.avbox.osc.ui.player.SheetButton(
-                            text = stringResource(R.string.common_confirm),
-                            onClick = { showCastHint = false },
-                            entry = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                    LaunchedEffect(Unit) {
-                        delay(150)
-                        TvFocusController.focusDefault()
-                    }
-                }
-            }
-        }
     }
 }
 

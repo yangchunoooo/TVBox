@@ -11,9 +11,12 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -53,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -70,6 +74,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.rememberLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.avbox.osc.R
+import com.github.avbox.osc.bean.CastVideo
+import com.github.avbox.osc.player.PlaybackService
+import com.github.avbox.osc.player.state.CastSheetState
 import com.github.avbox.osc.server.ControlManager
 import com.github.avbox.osc.ui.LivePlayActivity
 import com.github.avbox.osc.ui.SearchActivity
@@ -83,6 +90,7 @@ import com.github.avbox.osc.ui.components.SheetHost
 import com.github.avbox.osc.ui.components.SheetHostState
 import com.github.avbox.osc.ui.components.TvFocusController
 import com.github.avbox.osc.ui.components.TvFocusLayer
+import com.github.avbox.osc.ui.player.CastSheet
 import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.currentWindowWidthClass
 import com.github.avbox.osc.ui.navbar.FloatingNavBar
@@ -174,6 +182,21 @@ private fun MainContent() {
             { TvFocusController.focusDefault() },
             150L,
         )
+    }
+    // 首页投屏: 用与播放器完全相同的投屏面板, 没有可投屏内容时弹出提示窗, 保证按键有反馈。
+    var homeCastSheet by remember { mutableStateOf<CastSheetState?>(null) }
+    var showCastHint by remember { mutableStateOf(false) }
+    val openHomeCast: () -> Unit = {
+        val engine = PlaybackService.peek()
+        val bridge = engine?.headlessBridge()
+        val url = bridge?.currentUrl()
+        if (engine == null || bridge == null || url.isNullOrEmpty()) {
+            showCastHint = true
+        } else {
+            homeCastSheet = CastSheetState(
+                CastVideo(url, engine.controller().vod()?.name, null, bridge.currentPosition() / 1000L),
+            ) {}
+        }
     }
     // 遥控器(TV/盒子): 使用自建焦点引擎, 启动后把焦点落到导航栏第一项并显示描边。
     LaunchedEffect(Unit) {
@@ -402,6 +425,7 @@ private fun MainContent() {
                                         },
                                         onOpenSettings = { selectTab(AppTab.SETTINGS.ordinal) },
                                         onOpenPush = { showPush = true },
+                                        onOpenCast = openHomeCast,
                                     )
                                 } else {
                                     HomePage(homeViewModel, pageContentPadding)
@@ -521,7 +545,59 @@ private fun MainContent() {
                     TvPushScreen(onBack = closePush)
                 }
             }
+            if (showCastHint) {
+                BackHandler { showCastHint = false }
+                TvFocusLayer("home_cast_hint") {
+                    HomeCastHint(onDismiss = { showCastHint = false })
+                }
+            }
+            homeCastSheet?.let { sheet ->
+                CastSheet(sheet) { homeCastSheet = null }
+            }
             SheetHost(sheetHost)
         }
+    }
+}
+
+@Composable
+private fun HomeCastHint(onDismiss: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.65f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .width(520.dp)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+                .padding(horizontal = 40.dp, vertical = 36.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = stringResource(R.string.tv_home_cast_select_video),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(24.dp))
+            Box(
+                modifier = Modifier
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.primary)
+                    .tvFocusable(onClick = onDismiss, entry = true, shape = shape)
+                    .clickable(onClick = onDismiss)
+                    .padding(horizontal = 48.dp, vertical = 14.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.common_confirm),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        delay(150)
+        TvFocusController.focusDefault()
     }
 }

@@ -437,7 +437,7 @@ internal fun SearchRailItem(
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceBright,
         modifier = modifier
             .fillMaxWidth()
-            .tvFocusable(onClick = onClick, shape = RoundedCornerShape(16.dp)),
+            .tvFocusable(onClick = onClick, shape = RoundedCornerShape(16.dp), skipVerticalNav = true),
     ) {
         Row(
             modifier = Modifier.padding(start = 10.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
