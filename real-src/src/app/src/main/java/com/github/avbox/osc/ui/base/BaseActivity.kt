@@ -309,52 +309,82 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
      * bringIntoView 不生效, 这里作为兜底, 避免焦点跑到屏幕外看不见。
      */
     private fun ensureFocusedVisible(direction: TvDirection) {
-        if (direction != TvDirection.Up && direction != TvDirection.Down) return
+        if (direction != TvDirection.Up && direction != TvDirection.Down &&
+            direction != TvDirection.Left && direction != TvDirection.Right
+        ) {
+            return
+        }
         val bounds = TvFocusController.focusedBounds() ?: return
         val view = findViewById<View>(R.id.compose_view) ?: return
         if (view.width <= 0 || view.height <= 0) return
         val location = IntArray(2)
         view.getLocationInWindow(location)
+        val left = bounds.left - location[0]
         val top = bounds.top - location[1]
+        val right = bounds.right - location[0]
         val bottom = bounds.bottom - location[1]
-        val margin = (view.height * 0.08f).coerceAtLeast(24f)
-        val distance = when (direction) {
-            TvDirection.Down -> (bottom - (view.height - margin)).coerceAtLeast(0f)
-            TvDirection.Up -> (margin - top).coerceAtLeast(0f)
-            else -> 0f
+        val marginV = (view.height * 0.08f).coerceAtLeast(24f)
+        val marginH = (view.width * 0.03f).coerceAtLeast(16f)
+        var dx = 0f
+        var dy = 0f
+        when (direction) {
+            TvDirection.Down -> dy = (bottom - (view.height - marginV)).coerceAtLeast(0f)
+            TvDirection.Up -> dy = (marginV - top).coerceAtLeast(0f)
+            // 向右走露不出右侧控件: 内容左移, 手指向左滑 (dx 为负)
+            TvDirection.Right -> dx = (right - (view.width - marginH)).coerceAtLeast(0f)
+            TvDirection.Left -> dx = (marginH - left).coerceAtLeast(0f)
         }
+        val distance = if (dx > 0f) dx else dy
         if (distance <= 0f) return
         lastGestureMs = SystemClock.uptimeMillis()
         val x = (bounds.center.x - location[0]).coerceIn(4f, view.width - 4f)
         val startY = (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
-        // 向下翻露出下方控件: 内容上移, 手指向上滑 (dy 为负), 反之亦然
-        val dy = if (direction == TvDirection.Down) -distance else distance
-        dispatchScrollGesture(view, x, startY, dy)
+        // 向下/向右翻: 手指朝反方向滑
+        if (dx > 0f) {
+            val fingerDx = if (direction == TvDirection.Right) -dx else dx
+            dispatchScrollGesture(view, x, startY, fingerDx, 0f)
+        } else {
+            val fingerDy = if (direction == TvDirection.Down) -dy else dy
+            dispatchScrollGesture(view, x, startY, 0f, fingerDy)
+        }
     }
 
     /**
-     * 焦点走到 LazyColumn 末端时(屏幕外的行还没组合出来), 滚动约一个控件高度,
-     * 让下一行重新组合出来再交给焦点引擎。只滚一行的高度, 不会一下跳过好几条。
+     * 焦点走到列表末端时(屏幕外的项还没组合出来), 滚动约一个控件的大小,
+     * 让下一项重新组合出来再交给焦点引擎。只滚一项, 不会一下跳过好几条。
      */
     private fun scrollListByGesture(direction: TvDirection): Boolean {
-        if (direction != TvDirection.Up && direction != TvDirection.Down) return false
+        if (direction != TvDirection.Up && direction != TvDirection.Down &&
+            direction != TvDirection.Left && direction != TvDirection.Right
+        ) {
+            return false
+        }
         // 节流: 按住方向键连发时, 限制滚动手势频率, 避免一次按键窜过好几行甚至整页。
         val now = SystemClock.uptimeMillis()
         if (now - lastGestureMs < 180L) return true
         val bounds = TvFocusController.focusedBounds() ?: return false
         val view = findViewById<View>(R.id.compose_view) ?: return false
         if (view.width <= 0 || view.height <= 0) return false
-        val itemHeight = bounds.height.coerceAtLeast(view.height * 0.06f)
-        // 只滚约一个控件高度, 让下一行重新组合出来, 不会一下跳过整页。
-        val distance = (itemHeight * 1.2f).coerceAtMost(view.height * 0.22f)
         val location = IntArray(2)
         view.getLocationInWindow(location)
         val x = (bounds.center.x - location[0]).coerceIn(4f, view.width - 4f)
         val startY = (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
-        val dy = if (direction == TvDirection.Down) -distance else distance
-        lastGestureMs = now
-        dispatchScrollGesture(view, x, startY, dy)
-        // 滚动后下一帧让焦点引擎重新选中刚露出的行, 并精确滚进可视区。
+        val horizontal = direction == TvDirection.Left || direction == TvDirection.Right
+        if (horizontal) {
+            // 横向列表(分类胶囊/功能按钮): 滚约一个控件宽度, 让右侧还没组合的项露出来。
+            val itemWidth = bounds.width.coerceAtLeast(view.width * 0.04f)
+            val distance = (itemWidth * 1.2f).coerceAtMost(view.width * 0.4f)
+            val fingerDx = if (direction == TvDirection.Right) -distance else distance
+            lastGestureMs = now
+            dispatchScrollGesture(view, x, startY, fingerDx, 0f)
+        } else {
+            val itemHeight = bounds.height.coerceAtLeast(view.height * 0.06f)
+            val distance = (itemHeight * 1.2f).coerceAtMost(view.height * 0.22f)
+            val fingerDy = if (direction == TvDirection.Down) -distance else distance
+            lastGestureMs = now
+            dispatchScrollGesture(view, x, startY, 0f, fingerDy)
+        }
+        // 滚动后下一帧让焦点引擎重新选中刚露出的项, 并精确滚进可视区。
         view.postDelayed({
             TvFocusController.move(direction)
             ensureFocusedVisible(direction)
@@ -367,15 +397,16 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
      * 关键: 用 ACTION_CANCEL 结束拖动。Compose 的 scrollable 收到 CANCEL 会立即停在当前位置,
      * 不会产生 fling(惯性), 既避免"按一下方向键一跃跳过整页", 又比"原地停顿多帧再抬指"更轻量、更跟手。
      */
-    private fun dispatchScrollGesture(view: View, x: Float, startY: Float, dy: Float) {
+    private fun dispatchScrollGesture(view: View, startX: Float, startY: Float, dx: Float, dy: Float) {
         val now = SystemClock.uptimeMillis()
         val moveSteps = 6
         val stepMs = 12L
         runCatching {
-            val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, startY, 0)
+            val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, startX, startY, 0)
             view.dispatchTouchEvent(down)
             down.recycle()
             for (i in 1..moveSteps) {
+                val x = startX + dx * i / moveSteps
                 val y = startY + dy * i / moveSteps
                 val move = MotionEvent.obtain(
                     now,
@@ -392,7 +423,7 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
                 now,
                 now + (moveSteps + 1) * stepMs,
                 MotionEvent.ACTION_CANCEL,
-                x,
+                startX + dx,
                 startY + dy,
                 0,
             )

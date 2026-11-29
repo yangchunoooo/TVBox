@@ -66,11 +66,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.avbox.osc.R
+import com.github.avbox.osc.bean.Movie
 import com.github.avbox.osc.ui.ConfigManageActivity
 import com.github.avbox.osc.ui.PartitionListActivity
 import com.github.avbox.osc.ui.TvInputActivity
 import com.github.avbox.osc.ui.components.ProvideTmdbPosterLookup
+import com.github.avbox.osc.ui.components.SkeletonBox
+import com.github.avbox.osc.ui.components.VodCard
 import com.github.avbox.osc.ui.components.VodCardMenu
+import com.github.avbox.osc.ui.components.VodCardStyle
 import com.github.avbox.osc.ui.components.rememberVodCardMenuState
 import com.github.avbox.osc.ui.components.tvFocusable
 import java.text.SimpleDateFormat
@@ -103,7 +107,6 @@ fun TvHomePage(
     val partitions by vm.partitions.collectAsStateWithLifecycle()
     val sorts by vm.sorts.collectAsStateWithLifecycle()
     val pageLoading by vm.pageLoading.collectAsStateWithLifecycle()
-    val sortLoadFailed by vm.sortLoadFailed.collectAsStateWithLifecycle()
     val vodMenu = rememberVodCardMenuState(
         lookupCollected = vm::isVideoCollected,
         onCollectToggle = vm::toggleVideoCollect,
@@ -265,65 +268,15 @@ fun TvHomePage(
                             }
                         }
                     } else {
-                        item(key = "update_recommendations") {
-                            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                                // 海报行按可用宽度自适应, 保证一屏刚好完整显示 4 张,
-                                // 最后一张不被屏幕右边缘裁切。
-                                val rowPadding = 32.dp // PartitionSection 内部 LazyRow 的水平内边距
-                                val gap = 12.dp
-                                val safety = 8.dp
-                                val fit = (maxWidth - rowPadding - gap * 3 - safety) / 4
-                                val cardWidth = fit.coerceIn(150.dp, 240.dp)
-                                PartitionSection(
-                                    title = stringResource(R.string.tv_home_update_recommend),
-                                    state = rec.state,
-                                    videos = rec.videos,
-                                    onLoadMore = {},
-                                    onCardClick = { video ->
-                                        context.dispatchVodCardClick(video, onAction = { vm.handleAction(it) })
-                                    },
-                                    onCardLongClick = { video -> vodMenu.show(video) },
-                                    onRetry = { vm.loadHome() },
-                                    cardWidth = cardWidth,
-                                )
-                            }
-                        }
-                        if (sortLoadFailed) {
-                            item(key = "sort_error") {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.common_load_failed_network),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = TvHomeSecondaryText,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    TvHomeCapsule(
-                                        text = stringResource(R.string.common_retry),
-                                        onClick = { vm.retrySort() },
-                                    )
-                                }
-                            }
-                        }
-                        items(partitions) { partition ->
-                            PartitionSection(
-                                title = partition.sort.name.orEmpty(),
-                                state = partition.state,
-                                videos = partition.videos,
-                                onLoadMore = { vm.loadMorePartition(partition) },
+                        item(key = "recommend_grid") {
+                            TvRecommendGrid(
+                                partitions = partitions,
+                                fallback = rec.videos,
+                                loading = pageLoading,
                                 onCardClick = { video ->
                                     context.dispatchVodCardClick(video, onAction = { vm.handleAction(it) })
                                 },
                                 onCardLongClick = { video -> vodMenu.show(video) },
-                                onOpenAll = {
-                                    PartitionListActivity.startForPartition(context, partition.sort)
-                                },
-                                onRetry = { vm.retryPartition(partition) },
-                                cardWidth = 180.dp,
                             )
                         }
                     }
@@ -346,6 +299,118 @@ private data class TvHomeAction(
     val icon: ImageVector,
     val onClick: () -> Unit,
 )
+
+/**
+ * 首页"更新推荐": 汇总当前资源下所有分类(轮询各分类各取一条), 排成 4 列 × 8 行(最多 32 张)。
+ */
+@Composable
+private fun TvRecommendGrid(
+    partitions: List<HomeViewModel.Partition>,
+    fallback: List<Movie.Video>,
+    loading: Boolean,
+    onCardClick: (Movie.Video) -> Unit,
+    onCardLongClick: (Movie.Video) -> Unit,
+) {
+    val videos = remember(partitions, fallback) { buildRecommendGrid(partitions, fallback, 32) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 24.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.tv_home_update_recommend),
+            style = MaterialTheme.typography.titleLarge,
+            color = TvHomeText,
+            modifier = Modifier.padding(start = 16.dp, bottom = 12.dp),
+        )
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val columns = 4
+            val gap = 12.dp
+            val hPad = 16.dp
+            val cardWidth = ((maxWidth - hPad * 2 - gap * (columns - 1)) / columns)
+                .coerceIn(120.dp, 320.dp)
+            if (videos.isEmpty()) {
+                if (loading) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = hPad),
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                    ) {
+                        repeat(columns) {
+                            SkeletonBox(
+                                modifier = Modifier
+                                    .width(cardWidth)
+                                    .height(cardWidth * 1.5f)
+                                    .clip(RoundedCornerShape(16.dp)),
+                                shape = RoundedCornerShape(16.dp),
+                            )
+                        }
+                    }
+                } else {
+                    Text(
+                        text = stringResource(R.string.common_empty_content),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TvHomeSecondaryText,
+                        modifier = Modifier.padding(horizontal = hPad),
+                    )
+                }
+            } else {
+                Column(
+                    modifier = Modifier.padding(horizontal = hPad),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    videos.chunked(columns).forEach { rowVideos ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            rowVideos.forEach { video ->
+                                VodCard(
+                                    video = video,
+                                    onClick = { onCardClick(video) },
+                                    onLongClick = { onCardLongClick(video) },
+                                    modifier = Modifier.width(cardWidth),
+                                    style = VodCardStyle.Stacked,
+                                )
+                            }
+                            repeat(columns - rowVideos.size) {
+                                Spacer(Modifier.width(cardWidth))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 每个分类轮流各取一条, 拼接去重后截断到 [max] 条, 保证各分类都有内容露出。 */
+private fun buildRecommendGrid(
+    partitions: List<HomeViewModel.Partition>,
+    fallback: List<Movie.Video>,
+    max: Int,
+): List<Movie.Video> {
+    val seen = HashSet<String>()
+    val result = ArrayList<Movie.Video>()
+    val lists = partitions.map { it.videos }.filter { it.isNotEmpty() }
+    if (lists.isEmpty()) {
+        fallback.forEach { if (seen.add(it.sourceKey + "/" + it.id)) result.add(it) }
+        return result.take(max)
+    }
+    var index = 0
+    while (result.size < max && index < 500) {
+        var added = false
+        for (list in lists) {
+            if (index < list.size) {
+                val video = list[index]
+                if (seen.add(video.sourceKey + "/" + video.id)) {
+                    result.add(video)
+                    added = true
+                }
+                if (result.size >= max) break
+            }
+        }
+        if (!added) break
+        index++
+    }
+    return result
+}
 
 @Composable
 private fun TvHomeHeader(
