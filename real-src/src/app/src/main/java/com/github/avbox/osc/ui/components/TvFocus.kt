@@ -299,8 +299,10 @@ object TvFocusController {
         return true
     }
 
-    fun activate(): Boolean {
-        var node = focusedId?.let { nodes[it] }?.takeIf(::isUsable)
+    /** 当前焦点控件的窗口坐标，供 Activity 在边界处做滚动兜底。 */
+    fun focusedBounds(): Rect? = focusedId?.let { nodes[it]?.bounds }
+
+    fun activate(): Boolean {        var node = focusedId?.let { nodes[it] }?.takeIf(::isUsable)
         if (node == null) {
             setFocused(defaultId())
             node = focusedId?.let { nodes[it] }?.takeIf(::isUsable) ?: return false
