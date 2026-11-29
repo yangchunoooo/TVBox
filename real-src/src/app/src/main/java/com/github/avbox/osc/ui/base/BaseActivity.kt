@@ -62,6 +62,9 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
     /** 最近一次派发合成滚动手势的时间, 用于按住方向键连发时节流, 避免窜页。 */
     private var lastGestureMs = 0L
 
+    /** 当前合成手势还没结束时, 不再叠加派发, 否则多个拖动互相打断会完全不滚动。 */
+    private var gestureBusyUntil = 0L
+
     private val refreshAutoSizeRunnable = Runnable {
         if (shouldRefreshAutoSize()) {
             refreshAutoSize()
@@ -331,6 +334,23 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
         return cx.coerceIn(4f, view.width - 4f) to cy.coerceIn(4f, view.height - 4f)
     }
 
+    /** 焦点控件是否已经贴在屏幕的上下边缘(按方向判断)。 */
+    private fun focusedAtScreenEdge(direction: TvDirection): Boolean {
+        val bounds = TvFocusController.focusedBounds() ?: return false
+        val view = findViewById<View>(R.id.compose_view) ?: return false
+        if (view.height <= 0) return false
+        val location = IntArray(2)
+        view.getLocationInWindow(location)
+        val top = bounds.top - location[1]
+        val bottom = bounds.bottom - location[1]
+        val margin = view.height * 0.1f
+        return when (direction) {
+            TvDirection.Up -> top <= margin
+            TvDirection.Down -> bottom >= view.height - margin
+            else -> false
+        }
+    }
+
     private fun ensureFocusedVisible(direction: TvDirection) {
         // 播放器控件/面板可见时, 方向键只在控件间导航, 不要对播放画面派发滑动手势
         // (否则会被播放器识别成亮度/音量手势)。但播放器上的弹窗(选集/设置)有自己的焦点层,
@@ -363,15 +383,14 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
         }
         val distance = if (dx > 0f) dx else dy
         if (distance <= 0f) return
-        lastGestureMs = SystemClock.uptimeMillis()
         val (x, startY) = gestureStartPoint(bounds, location, view)
         // 向下/向右翻: 手指朝反方向滑
         if (dx > 0f) {
             val fingerDx = if (direction == TvDirection.Right) -dx else dx
-            dispatchScrollGesture(view, x, startY, fingerDx, 0f)
+            dispatchScrollGesture(view, x, startY, fingerDx, 0f, steps = 3)
         } else {
             val fingerDy = if (direction == TvDirection.Down) -dy else dy
-            dispatchScrollGesture(view, x, startY, 0f, fingerDy)
+            dispatchScrollGesture(view, x, startY, 0f, fingerDy, steps = 3)
         }
     }
 
@@ -390,7 +409,7 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
         }
         // 节流: 按住方向键连发时, 限制滚动手势频率, 避免一次按键窜过好几行甚至整页。
         val now = SystemClock.uptimeMillis()
-        if (now - lastGestureMs < 180L) return true
+        if (now - lastGestureMs < 80L) return true
         val bounds = TvFocusController.focusedBounds() ?: return false
         val view = findViewById<View>(R.id.compose_view) ?: return false
         if (view.width <= 0 || view.height <= 0) return false
@@ -400,25 +419,39 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
         // 起点取焦点控件在可视区域的交集中心: 无论控件贴在屏幕哪条边,
         // 手势都会落在同一个列表的控件上, 不会被边距/其它列表吃掉。
         val (x, startY) = gestureStartPoint(bounds, location, view)
+        val started: Boolean
         if (horizontal) {
             // 横向列表(分类胶囊/功能按钮): 滚约一个控件宽度, 让右侧还没组合的项露出来。
             val itemWidth = bounds.width.coerceAtLeast(view.width * 0.04f)
             val distance = (itemWidth * 1.2f).coerceAtMost(view.width * 0.4f)
             val fingerDx = if (direction == TvDirection.Right) -distance else distance
             lastGestureMs = now
-            dispatchScrollGesture(view, x, startY, fingerDx, 0f)
+            started = dispatchScrollGesture(view, x, startY, fingerDx, 0f, steps = 6) {
+                view.postDelayed({
+                    TvFocusController.move(direction)
+                    ensureFocusedVisible(direction)
+                }, 60L)
+            }
         } else {
             val itemHeight = bounds.height.coerceAtLeast(view.height * 0.06f)
             val distance = (itemHeight * 1.2f).coerceAtMost(view.height * 0.22f)
             val fingerDy = if (direction == TvDirection.Down) -distance else distance
             lastGestureMs = now
-            dispatchScrollGesture(view, x, startY, 0f, fingerDy)
+            started = dispatchScrollGesture(view, x, startY, 0f, fingerDy, steps = 6) {
+                view.postDelayed({
+                    TvFocusController.move(direction)
+                    ensureFocusedVisible(direction)
+                }, 60L)
+            }
         }
-        // 滚动后下一帧让焦点引擎重新选中刚露出的项, 并精确滚进可视区。
-        view.postDelayed({
-            TvFocusController.move(direction)
-            ensureFocusedVisible(direction)
-        }, 90L)
+        if (!started) {
+            // 上一个手势还没结束: 本节按键不再叠加, 但等手势结束后补一次选中,
+            // 保证按住方向键时的连发不会全部丢失。
+            view.postDelayed({
+                TvFocusController.move(direction)
+                ensureFocusedVisible(direction)
+            }, 120L)
+        }
         return true
     }
 
@@ -427,39 +460,48 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
      * 关键: 用 ACTION_CANCEL 结束拖动。Compose 的 scrollable 收到 CANCEL 会立即停在当前位置,
      * 不会产生 fling(惯性), 既避免"按一下方向键一跃跳过整页", 又比"原地停顿多帧再抬指"更轻量、更跟手。
      */
-    private fun dispatchScrollGesture(view: View, startX: Float, startY: Float, dx: Float, dy: Float) {
+    private fun dispatchScrollGesture(
+        view: View,
+        startX: Float,
+        startY: Float,
+        dx: Float,
+        dy: Float,
+        steps: Int = 6,
+        onDone: (() -> Unit)? = null,
+    ): Boolean {
         val now = SystemClock.uptimeMillis()
-        val moveSteps = 6
-        val stepMs = 12L
-        runCatching {
-            val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, startX, startY, 0)
-            view.dispatchTouchEvent(down)
-            down.recycle()
-            for (i in 1..moveSteps) {
-                val x = startX + dx * i / moveSteps
-                val y = startY + dy * i / moveSteps
-                val move = MotionEvent.obtain(
-                    now,
-                    now + i * stepMs,
+        // 上一个合成手势还在进行中: 不叠加, 由调用方决定是否补一次选中。
+        if (now < gestureBusyUntil) return false
+        val moveSteps = steps.coerceAtLeast(2)
+        gestureBusyUntil = now + moveSteps * 24L + 100L
+        val downTime = now
+        fun send(action: Int, x: Float, y: Float): Boolean = runCatching {
+            val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
+            view.dispatchTouchEvent(event)
+            event.recycle()
+            true
+        }.getOrDefault(false)
+        // 按帧逐步派发 MOVE: 一次同步灌完所有事件, Compose 的拖动识别经常会直接忽略;
+        // 分帧后和真实手指滑动一致, 列表才会稳定跟手滚动。
+        send(MotionEvent.ACTION_DOWN, startX, startY)
+        var index = 0
+        fun step() {
+            index++
+            if (index <= moveSteps) {
+                send(
                     MotionEvent.ACTION_MOVE,
-                    x,
-                    y,
-                    0,
+                    startX + dx * index / moveSteps,
+                    startY + dy * index / moveSteps,
                 )
-                view.dispatchTouchEvent(move)
-                move.recycle()
+                view.postOnAnimation { step() }
+            } else {
+                send(MotionEvent.ACTION_CANCEL, startX + dx, startY + dy)
+                gestureBusyUntil = SystemClock.uptimeMillis()
+                onDone?.invoke()
             }
-            val cancel = MotionEvent.obtain(
-                now,
-                now + (moveSteps + 1) * stepMs,
-                MotionEvent.ACTION_CANCEL,
-                startX + dx,
-                startY + dy,
-                0,
-            )
-            view.dispatchTouchEvent(cancel)
-            cancel.recycle()
         }
+        view.postOnAnimation { step() }
+        return true
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -482,6 +524,14 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
             // 自建引擎接管方向键。即使已经到达边界、没有下一个控件，也必须消费按键；
             // 否则交回 Compose/系统后，外层 HorizontalPager 可能把右键解释成翻页。
             if (direction != null) {
+                // 焦点已经贴在屏幕上下边缘时, 先滚动列表而不是直接把焦点跳出去
+                // (否则上键会跳到顶栏, 看起来就是"往上到边缘不能滚动")。
+                if (event.action == KeyEvent.ACTION_DOWN &&
+                    (direction == TvDirection.Up || direction == TvDirection.Down) &&
+                    focusedAtScreenEdge(direction)
+                ) {
+                    if (scrollListByGesture(direction)) return true
+                }
                 val moved = event.action == KeyEvent.ACTION_DOWN &&
                     TvFocusController.move(direction)
                 if (moved) {

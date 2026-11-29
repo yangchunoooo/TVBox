@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ContainedLoadingIndicator
+import com.github.avbox.osc.ui.components.PrettyLoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -223,7 +223,7 @@ private fun CastSheetContent(sheet: CastSheetState, onDismiss: () -> Unit) {
                             modifier = Modifier.align(Alignment.Center),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            ContainedLoadingIndicator(Modifier.size(64.dp))
+                            PrettyLoadingIndicator(Modifier.size(64.dp))
                             Spacer(Modifier.height(playerDim(R.dimen.vs_10)))
                             Text(
                                 text = stringResource(R.string.cast_searching),

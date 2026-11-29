@@ -29,7 +29,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ContainedLoadingIndicator
+import com.github.avbox.osc.ui.components.PrettyLoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,7 +85,7 @@ internal fun CollectTab(
                 .padding(bottom = navBottom),
             contentAlignment = Alignment.Center,
         ) {
-            ContainedLoadingIndicator(Modifier.size(64.dp))
+            PrettyLoadingIndicator(Modifier.size(64.dp))
         }
 
         else -> AnimatedContent(

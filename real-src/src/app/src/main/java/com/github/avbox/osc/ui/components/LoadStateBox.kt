@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -109,8 +110,8 @@ private fun StateText(text: String) {
 @Composable
 fun PrettyLoadingIndicator(
     modifier: Modifier = Modifier,
-    color: Color = Color.White,
-    trackColor: Color = color.copy(alpha = 0.18f),
+    color: Color = LocalContentColor.current,
+    trackColor: Color = color.copy(alpha = 0.10f),
     strokeDp: Dp = 4.dp,
 ) {
     val transition = rememberInfiniteTransition(label = "loadingIndicator")
@@ -118,16 +119,25 @@ fun PrettyLoadingIndicator(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1000, easing = LinearEasing),
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "loadingRotation",
+    )
+    val reverse by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1900, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "loadingReverse",
     )
     val sweep by transition.animateFloat(
         initialValue = 80f,
         targetValue = 290f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 850, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 950, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "loadingSweep",
@@ -139,6 +149,7 @@ fun PrettyLoadingIndicator(
             width = (size.width - stroke).coerceAtLeast(1f),
             height = (size.height - stroke).coerceAtLeast(1f),
         )
+        // 底环
         drawArc(
             color = trackColor,
             startAngle = 0f,
@@ -148,7 +159,18 @@ fun PrettyLoadingIndicator(
             size = arcSize,
             style = Stroke(width = stroke),
         )
+        // 外层柔光
         rotate(rotation) {
+            drawArc(
+                color = color.copy(alpha = 0.16f),
+                startAngle = -90f,
+                sweepAngle = sweep,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = stroke * 2.4f, cap = StrokeCap.Round),
+            )
+            // 主弧
             drawArc(
                 color = color,
                 startAngle = -90f,
@@ -158,6 +180,25 @@ fun PrettyLoadingIndicator(
                 size = arcSize,
                 style = Stroke(width = stroke, cap = StrokeCap.Round),
             )
+        }
+        // 内环反向细弧, 增加层次
+        val innerInset = inset + stroke * 2.2f
+        val innerSize = Size(
+            width = (size.width - innerInset * 2f).coerceAtLeast(0f),
+            height = (size.height - innerInset * 2f).coerceAtLeast(0f),
+        )
+        if (innerSize.width > 1f && innerSize.height > 1f) {
+            rotate(-reverse) {
+                drawArc(
+                    color = color.copy(alpha = 0.45f),
+                    startAngle = 0f,
+                    sweepAngle = 110f,
+                    useCenter = false,
+                    topLeft = Offset(innerInset, innerInset),
+                    size = innerSize,
+                    style = Stroke(width = (stroke * 0.55f).coerceAtLeast(1f), cap = StrokeCap.Round),
+                )
+            }
         }
     }
 }

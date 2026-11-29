@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ContainedLoadingIndicator
+import com.github.avbox.osc.ui.components.PrettyLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -815,7 +815,7 @@ private fun DetailHeroPosterLoading(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        ContainedLoadingIndicator(Modifier.size(64.dp))
+        PrettyLoadingIndicator(Modifier.size(64.dp))
     }
 }
 

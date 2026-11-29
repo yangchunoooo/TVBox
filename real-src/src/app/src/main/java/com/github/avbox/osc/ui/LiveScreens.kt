@@ -37,7 +37,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ContainedLoadingIndicator
+import com.github.avbox.osc.ui.components.PrettyLoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -104,7 +104,7 @@ internal fun LiveScreen(state: LivePlayUiState, actions: LivePlayActions) {
                 errorText = "",
                 retryText = "",
                 modifier = Modifier.fillMaxSize(),
-                loadingContent = { ContainedLoadingIndicator(Modifier.size(64.dp)) },
+                loadingContent = { PrettyLoadingIndicator(Modifier.size(64.dp)) },
             )
 
             PageState.EMPTY -> LoadStateBox(

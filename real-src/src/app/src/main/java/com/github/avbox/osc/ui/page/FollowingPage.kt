@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.ContainedLoadingIndicator
+import com.github.avbox.osc.ui.components.PrettyLoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -167,7 +167,7 @@ fun FollowingPage(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    ContainedLoadingIndicator(Modifier.size(64.dp))
+                    PrettyLoadingIndicator(Modifier.size(64.dp))
                 }
 
                 items.isEmpty() -> LoadStateBox(

@@ -280,6 +280,9 @@ object TvFocusController {
         return true
     }
 
+    /** 当前焦点节点 id, 供页面做"焦点没落上就补一次"的兜底。 */
+    fun currentFocusedId(): String? = focusedId
+
     /** 按节点 id 聚焦(用于弹窗打开后直接选中当前集数/首个菜单项)。 */
     fun focusById(id: String): Boolean {
         val node = nodes[id] ?: return false

@@ -24,7 +24,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ContainedLoadingIndicator
+import com.github.avbox.osc.ui.components.PrettyLoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -264,7 +264,7 @@ private fun PartitionListScreen(mode: String, videosJson: String?, onBack: () ->
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(top = topPad),
-                loadingContent = { ContainedLoadingIndicator(Modifier.size(64.dp)) },
+                loadingContent = { PrettyLoadingIndicator(Modifier.size(64.dp)) },
             )
 
             ui.state == PartitionListViewModel.State.Empty -> LoadStateBox(

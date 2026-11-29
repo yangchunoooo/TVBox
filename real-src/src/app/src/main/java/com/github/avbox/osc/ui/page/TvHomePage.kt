@@ -41,7 +41,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.ContainedLoadingIndicator
+import com.github.avbox.osc.ui.components.PrettyLoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -239,7 +239,7 @@ fun TvHomePage(
                                         .height(260.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    ContainedLoadingIndicator(Modifier.size(64.dp))
+                                    PrettyLoadingIndicator(Modifier.size(64.dp))
                                 }
                             } else {
                                 Column(

@@ -46,6 +46,7 @@ import com.github.avbox.osc.data.PlaybackProgress
 import com.github.avbox.osc.ui.WindowSize
 import com.github.avbox.osc.ui.components.LoadState
 import com.github.avbox.osc.ui.components.LoadStateBox
+import com.github.avbox.osc.ui.components.LocalTvFocusPage
 import com.github.avbox.osc.ui.components.PrettyLoadingIndicator
 import com.github.avbox.osc.ui.components.TvFocusController
 import kotlinx.coroutines.delay
@@ -122,20 +123,28 @@ internal fun HistoryTab(
                         .padding(bottom = navBottom),
                 )
             } else {
-                // 列表出来后默认选中左起第一个卡片, 遥控器不用再自己找焦点。
-                var autoFocused by remember { mutableStateOf(false) }
-                LaunchedEffect(content.items.firstOrNull()) {
-                    if (autoFocused) return@LaunchedEffect
-                    val first = content.items.firstOrNull() ?: return@LaunchedEffect
-                    val id = historyItemFocusId(first)
-                    repeat(12) {
-                        withFrameNanos { }
-                        if (TvFocusController.focusById(id)) {
-                            autoFocused = true
+                // 列表出来后默认选中左起第一个卡片。
+                // 主页面的分页会预组合相邻页(当前不在历史页时控件处于屏幕外, 聚焦会失败),
+                // 所以这里轮询等待本页真正可见后再落焦点, 落上即停止。
+                val tvPage = LocalTvFocusPage.current
+                LaunchedEffect(Unit) {
+                    var attempts = 0
+                    while (attempts < 600) {
+                        val focused = TvFocusController.currentFocusedId()
+                        if (focused != null && focused.startsWith(HISTORY_ITEM_FOCUS_PREFIX)) {
                             return@LaunchedEffect
                         }
+                        if (TvFocusController.activePage == tvPage) {
+                            val first = vm.items.value.firstOrNull()
+                            if (first != null &&
+                                TvFocusController.focusById(historyItemFocusId(first))
+                            ) {
+                                return@LaunchedEffect
+                            }
+                        }
+                        delay(200)
+                        attempts++
                     }
-                    autoFocused = true
                 }
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     val columns = WindowSize.rowColumns((maxWidth - 32.dp - navStart).value.toInt(), 3)
@@ -194,7 +203,9 @@ internal fun HistoryTab(
     }
 }
 
-private fun historyItemFocusId(item: VodInfo): String = "history_item_" + HistoryViewModel.key(item)
+private const val HISTORY_ITEM_FOCUS_PREFIX = "history_item_"
+
+private fun historyItemFocusId(item: VodInfo): String = HISTORY_ITEM_FOCUS_PREFIX + HistoryViewModel.key(item)
 
 @Composable
 private fun rememberMinuteTickState(): State<Long> {    val nowMs = remember { mutableStateOf(System.currentTimeMillis()) }
