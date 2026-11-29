@@ -83,6 +83,7 @@ import com.github.avbox.osc.ui.components.SettingsCardPosition
 import com.github.avbox.osc.ui.components.SettingsGroup
 import com.github.avbox.osc.ui.components.SettingsOptionRow
 import com.github.avbox.osc.ui.components.SettingsSwitchRow
+import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.theme.cardContainer
 import java.util.ArrayList
 import java.util.Date
@@ -116,6 +117,17 @@ internal fun LiveScreen(state: LivePlayUiState, actions: LivePlayActions) {
             )
 
             PageState.READY -> LiveReadyContent(state, actions)
+        }
+        if (state.channelSheetVisible) {
+            ChannelSheet(
+                channelList = state.channelList,
+                onToggleGroup = actions.list.onToggleGroup,
+                onSelectChannel = { groupIndex, position ->
+                    actions.list.onSelectChannel(groupIndex, position)
+                    actions.channelSheet.onDismiss()
+                },
+                onDismiss = actions.channelSheet.onDismiss,
+            )
         }
         if (state.epg.sheetVisible) {
             EpgSheet(
@@ -443,6 +455,35 @@ private fun ChannelInfoSection(
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun ChannelSheet(
+    channelList: LiveChannelListUi,
+    onToggleGroup: (Int) -> Unit,
+    onSelectChannel: (Int, Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AVBoxBottomSheet(
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.live_channel_list),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        isScrollable = false,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 560.dp),
+        ) {
+            ChannelListSection(
+                channelList = channelList,
+                onToggleGroup = onToggleGroup,
+                onSelectChannel = onSelectChannel,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
 @Composable
 private fun ChannelListSection(
     channelList: LiveChannelListUi,
@@ -505,6 +546,7 @@ private fun GroupHeaderRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tvFocusable(onClick = onToggle, shape = RoundedCornerShape(12.dp))
             .clickable(onClick = onToggle)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -546,6 +588,7 @@ private fun ChannelRow(
         modifier = Modifier
             .fillMaxWidth()
             .background(if (selected) MaterialTheme.colorScheme.cardContainer else Color.Transparent)
+            .tvFocusable(onClick = onSelect, shape = RoundedCornerShape(12.dp))
             .clickable(onClick = onSelect)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

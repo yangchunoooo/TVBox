@@ -29,6 +29,7 @@
     <string name="live_epg_of">节目单 · %1$s</string>
     <string name="live_epg_empty">暂无节目单</string>
     <string name="live_settings">直播设置</string>
+    <string name="live_channel_list">节目源</string>
     <string name="live_need_password">需密码</string>
     <string name="live_replaying">回看中</string>
     <string name="live_on_air">直播中</string>
@@ -214,6 +215,8 @@
     <string name="music_song_index">第 %1$d 首</string>
     <string name="tab_home">首页</string>
     <string name="tab_records">记录</string>
+    <string name="tv_history_page_title">历史记录</string>
+    <string name="tv_collect_page_title">收藏记录</string>
     <string name="tab_following">追剧</string>
     <string name="tab_mine">我的</string>
     <string name="weekday_mon">周一</string>

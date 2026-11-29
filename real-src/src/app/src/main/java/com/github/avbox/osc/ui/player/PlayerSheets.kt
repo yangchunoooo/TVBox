@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.avbox.osc.R
+import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.theme.ContinuousPlayerPanel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -225,6 +226,7 @@ internal fun SheetButton(
         MaterialTheme.colorScheme.onSurface
     }
     val rowModifier = modifier
+        .tvFocusable(onClick = onClick, shape = ItemShape)
         .background(container, ItemShape)
         .pointerInput(onClick, onPressChange) {
             detectTapGestures(

@@ -102,6 +102,7 @@ internal data class LivePlayUiState(
     val epg: LiveEpgUi = LiveEpgUi(),
     val timeshift: LiveTimeshiftUi = LiveTimeshiftUi(),
     val channelList: LiveChannelListUi = LiveChannelListUi(),
+    val channelSheetVisible: Boolean = false,
     val settings: LiveSettingsUi = LiveSettingsUi(),
 )
 
@@ -222,6 +223,14 @@ internal class LivePlayViewModel : ViewModel() {
 
     internal fun hideSettingsSheet() {
         updateSettings { it.copy(sheetVisible = false) }
+    }
+
+    internal fun showChannelSheet() {
+        _state.update { it.copy(channelSheetVisible = true) }
+    }
+
+    internal fun hideChannelSheet() {
+        _state.update { it.copy(channelSheetVisible = false) }
     }
 
     internal fun setPlayingGroupIndex(index: Int) {

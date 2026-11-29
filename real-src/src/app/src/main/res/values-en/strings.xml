@@ -29,6 +29,7 @@
     <string name="live_epg_of">TV Guide · %1$s</string>
     <string name="live_epg_empty">No guide data</string>
     <string name="live_settings">Live Settings</string>
+    <string name="live_channel_list">Channels</string>
     <string name="live_need_password">Password required</string>
     <string name="live_replaying">Replaying</string>
     <string name="live_on_air">On Air</string>
@@ -214,6 +215,8 @@
     <string name="music_song_index">Track %1$d</string>
     <string name="tab_home">Home</string>
     <string name="tab_records">Records</string>
+    <string name="tv_history_page_title">History</string>
+    <string name="tv_collect_page_title">Favorites</string>
     <string name="tab_following">Following</string>
     <string name="tab_mine">Me</string>
     <string name="weekday_mon">Mon</string>

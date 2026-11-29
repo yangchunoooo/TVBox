@@ -23,6 +23,7 @@ import com.github.avbox.osc.R
 import com.github.avbox.osc.ui.base.BaseActivity
 import com.github.avbox.osc.bean.VodInfo
 import com.github.avbox.osc.ui.components.SheetHostScaffold
+import com.github.avbox.osc.ui.components.TvFocusController
 import com.github.avbox.osc.player.PageHost
 import com.github.avbox.osc.player.PlaybackController
 import com.github.avbox.osc.player.PlaybackService
@@ -48,8 +49,10 @@ class DetailActivity : BaseActivity(), PageHost {
      * 全屏播放且控件隐藏时关闭焦点引擎方向键拦截, 让左右键回到播放器做快进/快退;
      * 其余场景(浏览详情列表、控件/弹层可见)仍由焦点引擎导航。
      */
-    override fun tvFocusInterceptEnabled(): Boolean =
-        playContainer?.remoteDirectionsToPlayer() != true
+    override fun tvFocusInterceptEnabled(): Boolean {
+        if (TvFocusController.hasOverlayLayer()) return true
+        return playContainer?.remoteDirectionsToPlayer() != true
+    }
 
     private val vm: DetailViewModel by lazy {
         ViewModelProvider(this)[DetailViewModel::class.java]

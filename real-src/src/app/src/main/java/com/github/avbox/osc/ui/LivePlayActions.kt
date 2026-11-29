@@ -33,10 +33,15 @@ internal class LiveSettingsActions(
     val onItemLongClick: (Int) -> Unit,
 )
 
+internal class LiveChannelSheetActions(
+    val onDismiss: () -> Unit,
+)
+
 internal class LivePlayActions(
     val page: LivePageActions,
     val player: LivePlayerActions,
     val epg: LiveEpgActions,
     val list: LiveChannelListActions,
+    val channelSheet: LiveChannelSheetActions,
     val settings: LiveSettingsActions,
 )

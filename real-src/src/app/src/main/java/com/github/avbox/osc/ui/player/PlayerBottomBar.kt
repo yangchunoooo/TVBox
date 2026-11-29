@@ -7,8 +7,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -434,43 +435,32 @@ private fun PlayerSeekRow(
             }
         }
         .pointerInput(Unit) {
-            detectTapGestures { offset ->
-                if (state.duration <= 0) return@detectTapGestures
-                val target = (offset.x / size.width * SEEK_MAX).toInt().coerceIn(0, SEEK_MAX)
+            // 单击定位 + 拖动调整共用一个手势: 按下即消费事件, 避免被外层
+            // videoGestureLayer 抢走而导致进度条"能点不能拖"。
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                if (state.duration <= 0 || size.width <= 0) return@awaitEachGesture
+                down.consume()
                 actions.onSeekStarted()
-                actions.onSeekPreview(target)
-                actions.onSeekFinished(target)
-            }
-        }
-        .pointerInput(Unit) {
-            detectHorizontalDragGestures(
-                onDragStart = { offset ->
-                    if (state.duration > 0) {
-                        actions.onSeekStarted()
-                        draggingLocal = true
-                        dragProgress = (offset.x / size.width * SEEK_MAX).coerceIn(0f, SEEK_MAX.toFloat())
+                draggingLocal = true
+                dragProgress = (down.position.x / size.width * SEEK_MAX).coerceIn(0f, SEEK_MAX.toFloat())
+                actions.onSeekPreview(dragProgress.toInt())
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                    if (!change.pressed) {
+                        change.consume()
+                        break
+                    }
+                    if (change.positionChanged()) {
+                        dragProgress = (change.position.x / size.width * SEEK_MAX)
+                            .coerceIn(0f, SEEK_MAX.toFloat())
                         actions.onSeekPreview(dragProgress.toInt())
+                        change.consume()
                     }
-                },
-                onDragEnd = {
-                    if (draggingLocal) {
-                        actions.onSeekFinished(dragProgress.toInt())
-                    }
-                    draggingLocal = false
-                },
-                onDragCancel = {
-                    if (draggingLocal) {
-                        actions.onSeekCancelled()
-                    }
-                    draggingLocal = false
-                },
-            ) { change, dragAmount ->
-                if (draggingLocal) {
-                    dragProgress = (dragProgress + dragAmount / size.width * SEEK_MAX)
-                        .coerceIn(0f, SEEK_MAX.toFloat())
-                    actions.onSeekPreview(dragProgress.toInt())
-                    change.consume()
                 }
+                actions.onSeekFinished(dragProgress.toInt())
+                draggingLocal = false
             }
         }
 

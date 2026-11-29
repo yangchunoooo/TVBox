@@ -177,11 +177,14 @@ class LivePlayActivity : BaseActivity() {
         catchupController = LiveCatchupController(vm, liveHost, overlay)
         channelSourceLoader = LiveChannelSourceLoader(vm, liveHost, overlay)
         syncLandscapeNow()
+        // 进入直播即自动全屏播放。
+        applyFullscreen(true)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
                     vm.state.value.epg.sheetVisible -> vm.hideEpgSheet()
                     vm.state.value.settings.sheetVisible -> vm.hideSettingsSheet()
+                    vm.state.value.channelSheetVisible -> vm.hideChannelSheet()
                     fullScreen -> applyFullscreen(false)
                     vm.state.value.timeshift.isBackState -> catchupController.backToLiveFromEpg()
                     else -> {
@@ -774,6 +777,9 @@ class LivePlayActivity : BaseActivity() {
             onToggleGroup = { toggleChannelGroup(it) },
             onSelectChannel = { groupIndex, position -> selectChannel(groupIndex, position) },
         ),
+        channelSheet = LiveChannelSheetActions(
+            onDismiss = { vm.hideChannelSheet() },
+        ),
         settings = LiveSettingsActions(
             onDismiss = { vm.hideSettingsSheet() },
             onItemClick = { groupIndex, itemIndex -> clickSettingItem(groupIndex, itemIndex) },
@@ -798,13 +804,18 @@ class LivePlayActivity : BaseActivity() {
                 playNextSource()
                 return true
             }
-            // 遥控器没有触摸"单击", 用确认键进入/唤出全屏控制层, 否则无法全屏播放。
+            // 确认键进入全屏; 全屏下弹出节目源列表, 遥控器可直接选中切换。
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (fullScreen) {
-                    if (vm.toggleOverlay()) overlay.scheduleOverlayHide()
+                    vm.showChannelSheet()
                 } else {
                     applyFullscreen(true)
                 }
+                return true
+            }
+            // 菜单键弹出直播设置面板。
+            KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS -> {
+                openSettingsSheet()
                 return true
             }
         }

@@ -399,6 +399,8 @@ private fun MainContent() {
                                     contentPadding = pageContentPadding,
                                     mode = recordsMode,
                                     onModeChange = { recordsMode = it },
+                                    // 电视端只从首页"历史/收藏"进入, 用独立页面, 不显示切换标签。
+                                    showTabs = !isTv,
                                 )
                                 AppTab.FOLLOWING -> FollowingPage(contentPadding = pageContentPadding)
                                 AppTab.SETTINGS -> SettingsPage(contentPadding = pageContentPadding)

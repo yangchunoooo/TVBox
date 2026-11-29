@@ -42,6 +42,7 @@ import com.github.avbox.osc.dlna.DLNACastManager
 import com.github.avbox.osc.player.state.CastSheetState
 import com.github.avbox.osc.player.thirdparty.PlayerCatalog
 import com.github.avbox.osc.player.thirdparty.RemoteTVBox
+import com.github.avbox.osc.ui.components.TvFocusLayer
 import com.github.avbox.osc.ui.theme.AVBoxTheme
 import com.github.avbox.osc.util.PermissionHelper
 import kotlinx.coroutines.delay
@@ -50,7 +51,10 @@ import kotlinx.coroutines.launch
 @Composable
 fun CastSheet(sheet: CastSheetState, onDismiss: () -> Unit) {
     AVBoxTheme(manageStatusBarIcons = false) {
-        CastSheetContent(sheet, onDismiss)
+        // 独立焦点层: 遥控器只能在投屏弹窗内部选择设备, 不会跑到被遮挡的页面。
+        TvFocusLayer("cast_sheet") {
+            CastSheetContent(sheet, onDismiss)
+        }
     }
 }
 

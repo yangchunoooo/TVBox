@@ -65,6 +65,7 @@ fun RecordsPage(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     mode: RecordsMode,
     onModeChange: (RecordsMode) -> Unit,
+    showTabs: Boolean = true,
 ) {
     val historyVm: HistoryViewModel = viewModel()
     val collectVm: CollectViewModel = viewModel()
@@ -136,7 +137,16 @@ fun RecordsPage(
         topBarStartInset = navStart,
         titleContent = {
             Text(
-                text = stringResource(R.string.tab_records),
+                // 首页入口进入时按内容显示"历史记录/收藏记录", 不再统称"记录"。
+                text = stringResource(
+                    if (showTabs) {
+                        R.string.tab_records
+                    } else if (isHistory) {
+                        R.string.tv_history_page_title
+                    } else {
+                        R.string.tv_collect_page_title
+                    },
+                ),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -204,30 +214,33 @@ fun RecordsPage(
         },
     ) { topPad, _ ->
         Column(modifier = Modifier.fillMaxSize()) {
-            CapsuleSegmentedButton(
-                options = listOf(
-                    SegmentOption(
-                        label = stringResource(R.string.history_title),
-                        value = RecordsMode.History,
-                        iconPainter = painterResource(R.drawable.ic_tab_history),
+            if (showTabs) {
+                CapsuleSegmentedButton(
+                    options = listOf(
+                        SegmentOption(
+                            label = stringResource(R.string.history_title),
+                            value = RecordsMode.History,
+                            iconPainter = painterResource(R.drawable.ic_tab_history),
+                        ),
+                        SegmentOption(
+                            label = stringResource(R.string.common_collect),
+                            value = RecordsMode.Collect,
+                            iconPainter = painterResource(R.drawable.ic_tab_collect),
+                        ),
                     ),
-                    SegmentOption(
-                        label = stringResource(R.string.common_collect),
-                        value = RecordsMode.Collect,
-                        iconPainter = painterResource(R.drawable.ic_tab_collect),
-                    ),
-                ),
-                selectedValue = mode,
-                onOptionSelected = onModeChange,
-                style = SegmentStyle.Track,
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                pressMorph = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp + navStart, end = 16.dp, top = topPad + 8.dp),
-            )
+                    selectedValue = mode,
+                    onOptionSelected = onModeChange,
+                    style = SegmentStyle.Track,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    pressMorph = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp + navStart, end = 16.dp, top = topPad + 8.dp),
+                )
+            }
             AnimatedContent(
                 targetState = mode,
+                modifier = Modifier.padding(top = if (showTabs) 0.dp else topPad + 8.dp),
                 transitionSpec = {
                     val toRight = targetState == RecordsMode.Collect
                     (
