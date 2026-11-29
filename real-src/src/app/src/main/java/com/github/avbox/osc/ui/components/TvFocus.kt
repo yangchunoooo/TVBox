@@ -396,28 +396,10 @@ fun Modifier.tvFocusable(
     val windowInfo = LocalWindowInfo.current
     val nodeId = remember { id ?: TvFocusController.nextId() }
     val focusedState = remember { mutableStateOf(false) }
-    val isFocused by focusedState
     val currentOnClick by rememberUpdatedState(onClick)
     val currentEnabled by rememberUpdatedState(enabled)
-    val bringIntoView = remember { BringIntoViewRequester() }
-    val latestBounds = remember { arrayOfNulls<Rect>(1) }
-    val containerHeight = windowInfo.containerSize.height.toFloat().let { height ->
-        if (height > 0f) height else with(density) { configuration.screenHeightDp.dp.toPx() }
-    }
-
     DisposableEffect(nodeId) {
         onDispose { TvFocusController.unregister(nodeId) }
-    }
-    LaunchedEffect(isFocused) {
-        if (isFocused) {
-            withFrameNanos { }
-            val bounds = latestBounds[0]
-            // 只在控件超出屏幕上下边缘时请求滚动。不能对水平方向的焦点移动调用
-            // bringIntoView：它会一路通知外层 HorizontalPager，把首页右键导航变成翻页。
-            if (bounds != null && (bounds.top < 0f || bounds.bottom > containerHeight)) {
-                runCatching { bringIntoView.bringIntoView() }
-            }
-        }
     }
     // 每次重组都把最新 enabled 推给引擎, 避免 onGloballyPositioned 不回调时状态卡住。
     SideEffect {
@@ -425,10 +407,8 @@ fun Modifier.tvFocusable(
     }
 
     return this
-        .bringIntoViewRequester(bringIntoView)
         .onGloballyPositioned { coords ->
             val bounds = coords.boundsInWindow()
-            latestBounds[0] = bounds
             val containerWidth = windowInfo.containerSize.width.toFloat()
             val widthPx = if (containerWidth > 0f) {
                 containerWidth

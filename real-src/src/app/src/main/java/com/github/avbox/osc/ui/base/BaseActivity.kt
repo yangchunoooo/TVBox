@@ -57,6 +57,9 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
 
     private var orientationPolicy = Int.MIN_VALUE
 
+    /** 最近一次派发合成滚动手势的时间, 用于按住方向键连发时节流, 避免窜页。 */
+    private var lastGestureMs = 0L
+
     private val refreshAutoSizeRunnable = Runnable {
         if (shouldRefreshAutoSize()) {
             refreshAutoSize()
@@ -321,6 +324,7 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
             else -> 0f
         }
         if (distance <= 0f) return
+        lastGestureMs = SystemClock.uptimeMillis()
         val x = (bounds.center.x - location[0]).coerceIn(4f, view.width - 4f)
         val startY = (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
         // 向下翻露出下方控件: 内容上移, 手指向上滑 (dy 为负), 反之亦然
@@ -334,37 +338,53 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
      */
     private fun scrollListByGesture(direction: TvDirection): Boolean {
         if (direction != TvDirection.Up && direction != TvDirection.Down) return false
+        // 节流: 按住方向键连发时, 限制滚动手势频率, 避免一次按键窜过好几行甚至整页。
+        val now = SystemClock.uptimeMillis()
+        if (now - lastGestureMs < 300L) return true
         val bounds = TvFocusController.focusedBounds() ?: return false
         val view = findViewById<View>(R.id.compose_view) ?: return false
         if (view.width <= 0 || view.height <= 0) return false
         val itemHeight = bounds.height.coerceAtLeast(view.height * 0.06f)
-        val distance = (itemHeight * 1.3f).coerceAtMost(view.height * 0.25f)
+        // 只滚约一个控件高度, 让下一行重新组合出来, 不会一下跳过整页。
+        val distance = (itemHeight * 1.2f).coerceAtMost(view.height * 0.22f)
         val location = IntArray(2)
         view.getLocationInWindow(location)
         val x = (bounds.center.x - location[0]).coerceIn(4f, view.width - 4f)
         val startY = (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
         val dy = if (direction == TvDirection.Down) -distance else distance
+        lastGestureMs = now
         dispatchScrollGesture(view, x, startY, dy)
-        // 列表滚动后下一帧再尝试移动焦点: 一次按键既滚动又选中
-        view.postDelayed({ TvFocusController.move(direction) }, 120L)
+        // 滚动后下一帧让焦点引擎重新选中刚露出的行, 并精确滚进可视区。
+        view.postDelayed({
+            TvFocusController.move(direction)
+            ensureFocusedVisible(direction)
+        }, 160L)
         return true
     }
 
-    /** 向 ComposeView 派发一次合成滑动手势 (DOWN -> 多次 MOVE -> UP)。 */
+    /**
+     * 向 ComposeView 派发一次合成滑动手势 (DOWN -> 多次 MOVE -> 终点停顿 -> UP)。
+     * 关键: 到达终点后在原地停顿若干帧再抬指, 让 VelocityTracker 测得的速度衰减到接近 0,
+     * Compose 就不会把它识别成 fling, 从而避免"按一下方向键一跃跳过整页"。
+     */
     private fun dispatchScrollGesture(view: View, x: Float, startY: Float, dy: Float) {
         val now = SystemClock.uptimeMillis()
-        val steps = 8
+        val moveSteps = 10
+        val holdSteps = 6
+        val stepMs = 16L
         runCatching {
             val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, startY, 0)
             view.dispatchTouchEvent(down)
             down.recycle()
-            for (i in 1..steps) {
+            val total = moveSteps + holdSteps
+            for (i in 1..total) {
+                val y = if (i <= moveSteps) startY + dy * i / moveSteps else startY + dy
                 val move = MotionEvent.obtain(
                     now,
-                    now + i * 12L,
+                    now + i * stepMs,
                     MotionEvent.ACTION_MOVE,
                     x,
-                    startY + dy * i / steps,
+                    y,
                     0,
                 )
                 view.dispatchTouchEvent(move)
@@ -372,7 +392,7 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
             }
             val up = MotionEvent.obtain(
                 now,
-                now + (steps + 1) * 12L,
+                now + (total + 1) * stepMs,
                 MotionEvent.ACTION_UP,
                 x,
                 startY + dy,

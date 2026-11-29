@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -270,18 +271,27 @@ fun TvHomePage(
                         }
                     } else {
                         item(key = "update_recommendations") {
-                            PartitionSection(
-                                title = stringResource(R.string.tv_home_update_recommend),
-                                state = rec.state,
-                                videos = rec.videos,
-                                onLoadMore = {},
-                                onCardClick = { video ->
-                                    context.dispatchVodCardClick(video, onAction = { vm.handleAction(it) })
-                                },
-                                onCardLongClick = { video -> vodMenu.show(video) },
-                                onRetry = { vm.loadHome() },
-                                cardWidth = 220.dp,
-                            )
+                            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                                // 海报行按可用宽度自适应, 保证一屏刚好完整显示 4 张,
+                                // 最后一张不被屏幕右边缘裁切。
+                                val rowPadding = 32.dp // PartitionSection 内部 LazyRow 的水平内边距
+                                val gap = 12.dp
+                                val safety = 8.dp
+                                val fit = (maxWidth - rowPadding - gap * 3 - safety) / 4
+                                val cardWidth = fit.coerceIn(150.dp, 240.dp)
+                                PartitionSection(
+                                    title = stringResource(R.string.tv_home_update_recommend),
+                                    state = rec.state,
+                                    videos = rec.videos,
+                                    onLoadMore = {},
+                                    onCardClick = { video ->
+                                        context.dispatchVodCardClick(video, onAction = { vm.handleAction(it) })
+                                    },
+                                    onCardLongClick = { video -> vodMenu.show(video) },
+                                    onRetry = { vm.loadHome() },
+                                    cardWidth = cardWidth,
+                                )
+                            }
                         }
                         if (sortLoadFailed) {
                             item(key = "sort_error") {
@@ -423,7 +433,9 @@ private fun TvHomeCapsule(
             color = if (selected) TvHomeText else TvHomeSecondaryText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            // 不能用 weight(1f, fill=false): 在 LazyRow 的无界宽度约束下文字会被量成 0 宽,
+            // 导致除了带 widthIn 约束的"豆瓣·首页"外, 其余胶囊文字全部消失。
+            modifier = Modifier.widthIn(max = 300.dp),
         )
         if (trailingArrow) {
             Spacer(Modifier.width(8.dp))
