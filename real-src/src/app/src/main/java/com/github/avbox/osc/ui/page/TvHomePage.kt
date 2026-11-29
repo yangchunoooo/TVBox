@@ -1,0 +1,438 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
+package com.github.avbox.osc.ui.page
+
+import android.app.Activity
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.avbox.osc.R
+import com.github.avbox.osc.ui.ConfigManageActivity
+import com.github.avbox.osc.ui.PartitionListActivity
+import com.github.avbox.osc.ui.TvInputActivity
+import com.github.avbox.osc.ui.components.ProvideTmdbPosterLookup
+import com.github.avbox.osc.ui.components.VodCardMenu
+import com.github.avbox.osc.ui.components.rememberVodCardMenuState
+import com.github.avbox.osc.ui.components.tvFocusable
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.delay
+
+private val TvHomeBackground = Color(0xFF07111F)
+private val TvHomeSurface = Color(0xFF0C192A)
+private val TvHomeCapsule = Color(0xFF14263B)
+private val TvHomeSelectedCapsule = Color(0xFF173F68)
+private val TvHomeText = Color(0xFFF3F7FC)
+private val TvHomeSecondaryText = Color(0xFFA9B8CA)
+
+@Composable
+fun TvHomePage(
+    vm: HomeViewModel,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    onOpenHistory: () -> Unit,
+    onOpenCollect: () -> Unit,
+    onOpenLive: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val context = LocalContext.current
+    val layoutDirection = LocalLayoutDirection.current
+    val currentSource by vm.currentSource.collectAsStateWithLifecycle()
+    val sources by vm.sources.collectAsStateWithLifecycle()
+    val rec by vm.rec.collectAsStateWithLifecycle()
+    val partitions by vm.partitions.collectAsStateWithLifecycle()
+    val sorts by vm.sorts.collectAsStateWithLifecycle()
+    val pageLoading by vm.pageLoading.collectAsStateWithLifecycle()
+    val sortLoadFailed by vm.sortLoadFailed.collectAsStateWithLifecycle()
+    val vodMenu = rememberVodCardMenuState(
+        lookupCollected = vm::isVideoCollected,
+        onCollectToggle = vm::toggleVideoCollect,
+    )
+    var showSourceSheet by remember { mutableStateOf(false) }
+
+    val pushTitle = stringResource(R.string.source_push_agent)
+    val castMessage = stringResource(R.string.tv_home_cast_select_video)
+    val pushLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val url = result.data?.getStringExtra(TvInputActivity.EXTRA_RESULT)?.trim().orEmpty()
+            if (url.isNotEmpty()) {
+                context.jumpToDetail(url, "push_agent", url, null)
+            }
+        }
+    }
+
+    LaunchedEffect(vm) {
+        vm.pageErrorEvents.collect { msg ->
+            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+        }
+    }
+    LaunchedEffect(vm) {
+        vm.actionMessages.collect { msg ->
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            vm.refreshPartitions()
+        }
+    }
+
+    val colorScheme = MaterialTheme.colorScheme.copy(
+        background = TvHomeBackground,
+        onBackground = TvHomeText,
+        surface = TvHomeBackground,
+        onSurface = TvHomeText,
+        surfaceVariant = TvHomeCapsule,
+        onSurfaceVariant = TvHomeSecondaryText,
+        surfaceContainer = TvHomeSurface,
+        surfaceContainerHigh = TvHomeCapsule,
+        surfaceBright = TvHomeCapsule,
+    )
+    MaterialTheme(colorScheme = colorScheme) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(TvHomeBackground),
+        ) {
+            ProvideTmdbPosterLookup(vm) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = contentPadding.calculateStartPadding(layoutDirection) + 32.dp,
+                        top = contentPadding.calculateTopPadding() + 24.dp,
+                        end = contentPadding.calculateEndPadding(layoutDirection) + 32.dp,
+                        bottom = contentPadding.calculateBottomPadding() + 32.dp,
+                    ),
+                ) {
+                    item(key = "header") {
+                        TvHomeHeader()
+                    }
+                    item(key = "primary_navigation") {
+                        LazyRow(
+                            modifier = Modifier.padding(bottom = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            item(key = "home") {
+                                TvHomeCapsule(
+                                    text = stringResource(R.string.tab_home),
+                                    onClick = { vm.reload() },
+                                    selected = true,
+                                    entry = true,
+                                )
+                            }
+                            item(key = "source") {
+                                TvHomeCapsule(
+                                    text = currentSource?.name?.takeIf { it.isNotEmpty() }
+                                        ?: stringResource(R.string.home_subscription_source),
+                                    onClick = {
+                                        vm.refreshSubscribes()
+                                        showSourceSheet = true
+                                    },
+                                    trailingArrow = true,
+                                    modifier = Modifier.widthIn(max = 240.dp),
+                                )
+                            }
+                            items(sorts) { sort ->
+                                TvHomeCapsule(
+                                    text = sort.name.orEmpty(),
+                                    onClick = { PartitionListActivity.startForPartition(context, sort) },
+                                    trailingArrow = true,
+                                )
+                            }
+                        }
+                    }
+                    item(key = "actions") {
+                        val actions = listOf(
+                            TvHomeAction(R.string.history_title, Icons.Filled.History, onOpenHistory),
+                            TvHomeAction(R.string.common_live, Icons.Filled.LiveTv, onOpenLive),
+                            TvHomeAction(R.string.common_search, Icons.Filled.Search, onOpenSearch),
+                            TvHomeAction(R.string.common_collect, Icons.Filled.Favorite, onOpenCollect),
+                            TvHomeAction(
+                                R.string.source_push_agent,
+                                Icons.AutoMirrored.Filled.Send,
+                                {
+                                    pushLauncher.launch(
+                                        TvInputActivity.buildIntent(context, pushTitle, ""),
+                                    )
+                                },
+                            ),
+                            TvHomeAction(
+                                R.string.common_cast,
+                                Icons.Filled.Cast,
+                                { Toast.makeText(context, castMessage, Toast.LENGTH_SHORT).show() },
+                            ),
+                            TvHomeAction(R.string.tv_home_settings, Icons.Filled.Settings, onOpenSettings),
+                        )
+                        LazyRow(
+                            modifier = Modifier.padding(bottom = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            items(actions) { action ->
+                                TvHomeCapsule(
+                                    text = stringResource(action.labelRes),
+                                    icon = action.icon,
+                                    onClick = action.onClick,
+                                )
+                            }
+                        }
+                    }
+
+                    if (sources.isEmpty()) {
+                        item(key = "source_state") {
+                            if (pageLoading) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(260.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    ContainedLoadingIndicator(Modifier.size(64.dp))
+                                }
+                            } else {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(260.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.home_no_source),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = TvHomeSecondaryText,
+                                    )
+                                    Spacer(Modifier.height(16.dp))
+                                    TvHomeCapsule(
+                                        text = stringResource(R.string.config_add_subscribe),
+                                        onClick = { ConfigManageActivity.start(context) },
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        item(key = "update_recommendations") {
+                            PartitionSection(
+                                title = stringResource(R.string.tv_home_update_recommend),
+                                state = rec.state,
+                                videos = rec.videos,
+                                onLoadMore = {},
+                                onCardClick = { video ->
+                                    context.dispatchVodCardClick(video, onAction = { vm.handleAction(it) })
+                                },
+                                onCardLongClick = { video -> vodMenu.show(video) },
+                                onRetry = { vm.loadHome() },
+                                cardWidth = 176.dp,
+                            )
+                        }
+                        if (sortLoadFailed) {
+                            item(key = "sort_error") {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.common_load_failed_network),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = TvHomeSecondaryText,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    TvHomeCapsule(
+                                        text = stringResource(R.string.common_retry),
+                                        onClick = { vm.retrySort() },
+                                    )
+                                }
+                            }
+                        }
+                        items(partitions) { partition ->
+                            PartitionSection(
+                                title = partition.sort.name.orEmpty(),
+                                state = partition.state,
+                                videos = partition.videos,
+                                onLoadMore = { vm.loadMorePartition(partition) },
+                                onCardClick = { video ->
+                                    context.dispatchVodCardClick(video, onAction = { vm.handleAction(it) })
+                                },
+                                onCardLongClick = { video -> vodMenu.show(video) },
+                                onOpenAll = {
+                                    PartitionListActivity.startForPartition(context, partition.sort)
+                                },
+                                onRetry = { vm.retryPartition(partition) },
+                                cardWidth = 144.dp,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (showSourceSheet) {
+            HomeSourceSheet(
+                vm = vm,
+                onDismissRequest = { showSourceSheet = false },
+            )
+        }
+        VodCardMenu(vodMenu) { context.jumpToSearch(it) }
+    }
+}
+
+private data class TvHomeAction(
+    @StringRes val labelRes: Int,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+)
+
+@Composable
+private fun TvHomeHeader() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.size(52.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = TvHomeText,
+        )
+        Spacer(Modifier.weight(1f))
+        TvHomeClock()
+    }
+}
+
+@Composable
+private fun TvHomeClock() {
+    val formatter = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) } // i18n: keep(24 小时制时间格式)
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1_000L)
+            now = System.currentTimeMillis()
+        }
+    }
+    Text(
+        text = remember(now) { formatter.format(Date(now)) },
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.Medium,
+        color = TvHomeText,
+    )
+}
+
+@Composable
+private fun TvHomeCapsule(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    selected: Boolean = false,
+    entry: Boolean = false,
+    trailingArrow: Boolean = false,
+) {
+    val shape = RoundedCornerShape(22.dp)
+    Row(
+        modifier = modifier
+            .clip(shape)
+            .background(if (selected) TvHomeSelectedCapsule else TvHomeCapsule)
+            .tvFocusable(onClick = onClick, entry = entry, shape = shape)
+            .clickable(onClick = onClick)
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = TvHomeText,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = if (selected) TvHomeText else TvHomeSecondaryText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (trailingArrow) {
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_down),
+                contentDescription = null,
+                tint = TvHomeSecondaryText,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
