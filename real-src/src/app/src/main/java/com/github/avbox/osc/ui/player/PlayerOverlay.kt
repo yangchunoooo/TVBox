@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.github.avbox.osc.R
 import com.github.avbox.osc.ui.components.PlayerTvFocusGate
+import com.github.avbox.osc.ui.components.tvFocusScope
 import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.player.state.ParamsChoice
 import com.github.avbox.osc.player.state.PlayerActions
@@ -60,12 +61,20 @@ fun PlayerOverlay(
     onTapPending: () -> Unit,
 ) {
     val screenWidthPx = LocalContext.current.resources.displayMetrics.widthPixels
+    val gateScope = LocalContext.current.tvFocusScope()
     // 遥控器: 只有控件/面板可见时, 方向键才交给焦点引擎, 否则留给播放器做快进快退。
     androidx.compose.runtime.SideEffect {
-        PlayerTvFocusGate.active = state.controlsVisible ||
-            state.topLeftVisible ||
-            state.topRightVisible ||
-            state.overlayPanelOpen
+        PlayerTvFocusGate.set(
+            state.controlsVisible ||
+                state.topLeftVisible ||
+                state.topRightVisible ||
+                state.overlayPanelOpen,
+            gateScope,
+        )
+    }
+    // 播放器界面销毁时必须复位全局门控, 否则其它页面会误以为播放器仍在拦截方向键。
+    androidx.compose.runtime.DisposableEffect(gateScope) {
+        onDispose { PlayerTvFocusGate.reset() }
     }
     BoxWithConstraints(
         Modifier

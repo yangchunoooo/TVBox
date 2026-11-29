@@ -17,6 +17,7 @@ import android.view.ViewGroup
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.PermissionChecker
 import androidx.core.view.WindowCompat
@@ -309,6 +310,27 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
      * 刚好滚进可视区, 实现"按一下方向键只走一条"。部分盒子上 Compose 的
      * bringIntoView 不生效, 这里作为兜底, 避免焦点跑到屏幕外看不见。
      */
+    /**
+     * 合成手势的起点: 取焦点控件与可视区域的交集中心。
+     *
+     * 只用控件中心时, 控件被滚到屏幕边缘、露出一半的情况下中心可能已经跑到屏幕外,
+     * 手势会落到边距/顶栏上被吞掉; 只用屏幕中心时, 又可能落到别的列表/空白区域。
+     * 交集中心保证起点一定落在当前列表的这一行/这一列上。
+     */
+    private fun gestureStartPoint(
+        bounds: Rect,
+        location: IntArray,
+        view: View,
+    ): Pair<Float, Float> {
+        val left = (bounds.left - location[0]).coerceIn(0f, view.width.toFloat())
+        val right = (bounds.right - location[0]).coerceIn(0f, view.width.toFloat())
+        val top = (bounds.top - location[1]).coerceIn(0f, view.height.toFloat())
+        val bottom = (bounds.bottom - location[1]).coerceIn(0f, view.height.toFloat())
+        val cx = if (right > left) (left + right) / 2f else view.width * 0.5f
+        val cy = if (bottom > top) (top + bottom) / 2f else view.height * 0.5f
+        return cx.coerceIn(4f, view.width - 4f) to cy.coerceIn(4f, view.height - 4f)
+    }
+
     private fun ensureFocusedVisible(direction: TvDirection) {
         // 播放器控件/面板可见时, 方向键只在控件间导航, 不要对播放画面派发滑动手势
         // (否则会被播放器识别成亮度/音量手势)。
@@ -341,8 +363,7 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
         val distance = if (dx > 0f) dx else dy
         if (distance <= 0f) return
         lastGestureMs = SystemClock.uptimeMillis()
-        val x = (bounds.center.x - location[0]).coerceIn(4f, view.width - 4f)
-        val startY = (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
+        val (x, startY) = gestureStartPoint(bounds, location, view)
         // 向下/向右翻: 手指朝反方向滑
         if (dx > 0f) {
             val fingerDx = if (direction == TvDirection.Right) -dx else dx
@@ -374,18 +395,9 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
         val location = IntArray(2)
         view.getLocationInWindow(location)
         val horizontal = direction == TvDirection.Left || direction == TvDirection.Right
-        // 起点取屏幕中部而不是控件中心: 焦点贴边时合成手势容易落到边距/顶栏上被吃掉,
-        // 造成只能往一个方向滚动(例如首页/资源栏不能向左回滚)。
-        val x = if (horizontal) {
-            (view.width * 0.5f).coerceIn(4f, view.width - 4f)
-        } else {
-            (bounds.center.x - location[0]).coerceIn(4f, view.width - 4f)
-        }
-        val startY = if (horizontal) {
-            (bounds.center.y - location[1]).coerceIn(4f, view.height - 4f)
-        } else {
-            (view.height * 0.5f).coerceIn(4f, view.height - 4f)
-        }
+        // 起点取焦点控件在可视区域的交集中心: 无论控件贴在屏幕哪条边,
+        // 手势都会落在同一个列表的控件上, 不会被边距/其它列表吃掉。
+        val (x, startY) = gestureStartPoint(bounds, location, view)
         if (horizontal) {
             // 横向列表(分类胶囊/功能按钮): 滚约一个控件宽度, 让右侧还没组合的项露出来。
             val itemWidth = bounds.width.coerceAtLeast(view.width * 0.04f)

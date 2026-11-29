@@ -56,10 +56,31 @@ val LocalTvFocusPage = staticCompositionLocalOf { "" }
 /**
  * 播放器专用开关: 只有播放器控件/面板可见时才让焦点引擎接管方向键,
  * 否则方向键要留给播放器做快进/快退/音量。
+ *
+ * 该开关记录"是谁打开的", 只有所属 Activity 仍在前台时才生效。否则退出播放器后
+ * 播放器容器若仍留在后台组合树里, 会把这个全局开关一直置为 true, 导致其它所有页面
+ * 的方向键滚动被误禁用。
  */
 object PlayerTvFocusGate {
+
     @Volatile
-    var active: Boolean = false
+    private var activeFlag: Boolean = false
+
+    @Volatile
+    private var ownerScope: Int = 0
+
+    val active: Boolean
+        get() = activeFlag && ownerScope != 0 && ownerScope == TvFocusController.activeScope
+
+    fun set(value: Boolean, ownerScope: Int) {
+        activeFlag = value
+        this.ownerScope = ownerScope
+    }
+
+    fun reset() {
+        activeFlag = false
+        ownerScope = 0
+    }
 }
 
 object TvFocusController {
@@ -394,7 +415,7 @@ fun TvFocusLayer(layerId: String, content: @Composable () -> Unit) {
 
 private val TvFocusRingColor = Color(0xFF2979FF)
 
-private fun Context.tvFocusScope(): Int {
+internal fun Context.tvFocusScope(): Int {
     var ctx: Context? = this
     while (ctx is ContextWrapper) {
         if (ctx is Activity) return System.identityHashCode(ctx)

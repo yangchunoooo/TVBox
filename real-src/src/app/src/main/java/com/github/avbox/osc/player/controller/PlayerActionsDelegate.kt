@@ -173,7 +173,7 @@ internal class PlayerActionsDelegate(private val host: VideoPlayerController) : 
             toast(host.context.getString(R.string.player_time_start_skipped))
             return
         }
-        if (current > snapshot.durationMs / 2) {
+        if (current > snapshot.durationMs / 2 || current < 1000) {
             toast(host.context.getString(R.string.player_time_mark_failed))
             return
         }
