@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -161,25 +163,30 @@ fun TvHomePage(
                         )
                     }
                     item(key = "primary_navigation") {
-                        // 分类使用 FlowRow 自动换行: 焦点到屏幕边缘不再依赖横向滚动, 所有分类都能到达。
-                        FlowRow(
+                        // 分类固定为单独一排: 方向键只在本排内左右移动, 走到边缘时横向滚动,
+                        // 不会再斜跳到底下几排的最右侧控件。
+                        LazyRow(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            TvHomeCapsule(
-                                text = stringResource(R.string.tab_home),
-                                onClick = { vm.reload() },
-                                selected = true,
-                                entry = true,
-                            )
-                            sorts.forEach { sort ->
+                            item(key = "home") {
+                                TvHomeCapsule(
+                                    text = stringResource(R.string.tab_home),
+                                    onClick = { vm.reload() },
+                                    selected = true,
+                                    entry = true,
+                                    rowLock = true,
+                                )
+                            }
+                            items(sorts) { sort ->
                                 TvHomeCapsule(
                                     text = sort.name.orEmpty(),
                                     onClick = { PartitionListActivity.startForPartition(context, sort) },
                                     trailingArrow = true,
+                                    rowLock = true,
                                 )
                             }
                         }
@@ -488,13 +495,14 @@ private fun TvHomeCapsule(
     selected: Boolean = false,
     entry: Boolean = false,
     trailingArrow: Boolean = false,
+    rowLock: Boolean = false,
 ) {
     val shape = RoundedCornerShape(30.dp)
     Row(
         modifier = modifier
             .clip(shape)
             .background(if (selected) TvHomeSelectedCapsule else TvHomeCapsule)
-            .tvFocusable(onClick = onClick, entry = entry, shape = shape)
+            .tvFocusable(onClick = onClick, entry = entry, shape = shape, rowLockNav = rowLock)
             .clickable(onClick = onClick)
             .heightIn(min = 58.dp)
             .padding(horizontal = 24.dp, vertical = 16.dp),

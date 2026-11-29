@@ -119,6 +119,17 @@ class PlayerUiState {
     var selectDialog: SelectDialogState? by mutableStateOf(null)
         private set
 
+    var timeMarkSheet: TimeMarkSheetState? by mutableStateOf(null)
+        private set
+
+    fun openTimeMarkSheet(sheet: TimeMarkSheetState?) {
+        timeMarkSheet = sheet
+    }
+
+    fun dismissTimeMarkSheet() {
+        timeMarkSheet = null
+    }
+
     var paramsSheet: ParamsSheetState? by mutableStateOf(null)
         private set
 
@@ -514,6 +525,15 @@ class SelectDialogState(
     val items: List<String>,
     val defaultIndex: Int,
     val onSelected: (Int) -> Unit,
+)
+
+/** 片头/片尾设置弹窗: 支持标记当前位置与按秒微调。 */
+class TimeMarkSheetState(
+    val isStart: Boolean,
+    val title: String,
+    val onMarkHere: () -> Unit,
+    val onAdjust: (Int) -> Unit,
+    val onClear: () -> Unit,
 )
 
 class ParamsChoice(

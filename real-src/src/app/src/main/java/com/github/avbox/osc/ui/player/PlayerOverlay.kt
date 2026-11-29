@@ -68,7 +68,9 @@ fun PlayerOverlay(
             state.controlsVisible ||
                 state.topLeftVisible ||
                 state.topRightVisible ||
-                state.overlayPanelOpen,
+                state.overlayPanelOpen ||
+                state.selectDialog != null ||
+                state.timeMarkSheet != null,
             gateScope,
         )
     }
@@ -139,6 +141,14 @@ fun PlayerOverlay(
             PlayerSelectDialog(
                 dialogState = dialogState,
                 onDismiss = state::dismissSelectDialog,
+            )
+        }
+
+        state.timeMarkSheet?.let { sheet ->
+            PlayerTimeMarkDialog(
+                sheet = sheet,
+                state = state,
+                onDismiss = state::dismissTimeMarkSheet,
             )
         }
 

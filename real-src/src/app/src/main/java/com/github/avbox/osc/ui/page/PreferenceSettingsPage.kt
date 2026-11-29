@@ -1,11 +1,15 @@
 package com.github.avbox.osc.ui.page
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -36,6 +41,7 @@ import com.github.avbox.osc.ui.components.SettingsSliderRow
 import com.github.avbox.osc.ui.components.SettingsSwitchRow
 import com.github.avbox.osc.ui.components.TopBarActionBox
 import com.github.avbox.osc.ui.components.tvFocusable
+import com.github.avbox.osc.ui.player.PlayerMenuConfig
 import com.github.avbox.osc.ui.settings.UiSettingsState
 import com.github.avbox.osc.event.UiChange
 import com.github.avbox.osc.event.UiEvents
@@ -56,6 +62,7 @@ fun PreferenceSettingsScreen(onNavigateBack: () -> Unit) {
     var sliderBuffer by remember(playbackConfig.bufferTimes) { mutableStateOf(playbackConfig.bufferTimes) }
     var sliderThreads by remember(searchConfig.searchThreads) { mutableStateOf(searchConfig.searchThreads) }
     var danmuApiDialog by remember { mutableStateOf(false) }
+    var menuOrderDialog by remember { mutableStateOf(false) }
 
     val listState = rememberScrollState()
     AppTopBarScaffold(
@@ -219,7 +226,7 @@ fun PreferenceSettingsScreen(onNavigateBack: () -> Unit) {
                         },
                     )
                 }
-                SettingsCard(SettingsCardPosition.LAST) {
+                SettingsCard(SettingsCardPosition.MIDDLE) {
                     SettingsSliderRow(
                         title = stringResource(R.string.settings_search_threads),
                         leadingIconRes = R.drawable.ic_pref_search_threads,
@@ -233,6 +240,14 @@ fun PreferenceSettingsScreen(onNavigateBack: () -> Unit) {
                                 SearchSettingsState.searchThreads = sliderThreads
                             }
                         },
+                    )
+                }
+                SettingsCard(SettingsCardPosition.LAST) {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_player_menu_order),
+                        subtitle = stringResource(R.string.settings_player_menu_order_subtitle),
+                        leadingIconRes = R.drawable.ic_pref_nav_animation,
+                        onClick = { menuOrderDialog = true },
                     )
                 }
             }
@@ -251,6 +266,89 @@ fun PreferenceSettingsScreen(onNavigateBack: () -> Unit) {
                 danmuApiDialog = false
             },
         )
+    }
+
+    if (menuOrderDialog) {
+        MenuOrderDialog(onDismiss = { menuOrderDialog = false })
+    }
+}
+
+@Composable
+private fun MenuOrderDialog(onDismiss: () -> Unit) {
+    val close = {
+        onDismiss()
+    }
+    AVBoxAlertDialog(
+        onDismissRequest = close,
+        title = { Text(stringResource(R.string.settings_player_menu_order)) },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(R.string.settings_player_menu_order_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                PlayerMenuConfig.order.forEach { id ->
+                    MenuOrderRow(id)
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(
+                modifier = Modifier.tvFocusable(
+                    onClick = { PlayerMenuConfig.reset() },
+                    shape = RoundedCornerShape(20.dp),
+                ),
+                onClick = { PlayerMenuConfig.reset() },
+            ) { Text(stringResource(R.string.settings_player_menu_reset)) }
+        },
+        confirmButton = {
+            TextButton(
+                modifier = Modifier.tvFocusable(
+                    onClick = close,
+                    shape = RoundedCornerShape(20.dp),
+                ),
+                onClick = close,
+            ) { Text(stringResource(R.string.common_done)) }
+        },
+    )
+}
+
+@Composable
+private fun MenuOrderRow(id: String) {
+    val canUp = PlayerMenuConfig.canMove(id, -1)
+    val canDown = PlayerMenuConfig.canMove(id, 1)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(PlayerMenuConfig.labelRes(id)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(
+            modifier = Modifier.tvFocusable(
+                onClick = { PlayerMenuConfig.move(id, -1) },
+                enabled = canUp,
+                shape = RoundedCornerShape(20.dp),
+            ),
+            enabled = canUp,
+            onClick = { PlayerMenuConfig.move(id, -1) },
+        ) { Text(stringResource(R.string.player_menu_move_up)) }
+        TextButton(
+            modifier = Modifier.tvFocusable(
+                onClick = { PlayerMenuConfig.move(id, 1) },
+                enabled = canDown,
+                shape = RoundedCornerShape(20.dp),
+            ),
+            enabled = canDown,
+            onClick = { PlayerMenuConfig.move(id, 1) },
+        ) { Text(stringResource(R.string.player_menu_move_down)) }
     }
 }
 

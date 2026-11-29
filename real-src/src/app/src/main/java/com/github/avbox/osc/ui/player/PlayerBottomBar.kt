@@ -203,14 +203,8 @@ private fun PlayerActionRow(
     actions: PlayerActions,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PlayerTransportRow(state = state, actions = actions)
-        Spacer(Modifier.width(playerDim(R.dimen.vs_15)))
-        PlayerTextActions(actions = actions, modifier = Modifier.weight(1f))
-    }
+    // 上集/下集也并入同一组文字菜单, 顺序统一由"播放器功能菜单排序"决定。
+    PlayerTextActions(actions = actions, modifier = modifier.fillMaxWidth())
 }
 
 /** 播放器功能菜单: 纯文字两字按钮, 顺序由设置页的"播放器功能菜单排序"决定。 */
@@ -253,6 +247,8 @@ private fun PlayerTextActionItem(
     val shape = RoundedCornerShape(12.dp)
     val onClick: () -> Unit = {
         when (id) {
+            PlayerMenuConfig.PREV -> actions.onPreClicked()
+            PlayerMenuConfig.NEXT -> actions.onNextClicked()
             PlayerMenuConfig.EPISODES -> actions.onEpisodeClicked()
             PlayerMenuConfig.PARAMS -> actions.onParamsClicked()
             PlayerMenuConfig.CAST -> actions.onCastClicked()
@@ -281,57 +277,7 @@ private fun PlayerTextActionItem(
     }
 }
 
-private const val TRANSPORT_COUNT = 2
-
 internal const val TRANSPORT_PLAY_PAUSE_TAG = "playerTransportPlayPause"
-
-@Composable
-private fun PlayerTransportRow(
-    state: PlayerUiState,
-    actions: PlayerActions,
-    modifier: Modifier = Modifier,
-) {
-    val gap = playerDim(R.dimen.vs_12)
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(gap),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TransportTextButton(
-            text = stringResource(R.string.player_prev_short),
-            enabled = state.controlsVisible,
-            onClick = actions::onPreClicked,
-        )
-        TransportTextButton(
-            text = stringResource(R.string.player_next_short),
-            enabled = state.controlsVisible,
-            onClick = actions::onNextClicked,
-        )
-    }
-}
-
-@Composable
-private fun TransportTextButton(
-    text: String,
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-) {
-    Box(
-        Modifier
-            .height(playerDim(R.dimen.vs_40))
-            .tvFocusable(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(12.dp))
-            .padding(horizontal = playerDim(R.dimen.vs_8)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text,
-            color = Color.White,
-            fontSize = playerTextSize(R.dimen.ts_20),
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-        )
-    }
-}
 
 @Composable
 private fun PlayerInfoPill(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {

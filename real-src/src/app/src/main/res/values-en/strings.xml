@@ -193,6 +193,15 @@
     <string name="player_time_start_skipped">Intro skipped</string>
     <string name="player_time_end_marked">Outro marked: %1$s, will skip automatically</string>
     <string name="player_time_mark_failed">Cannot mark here. Try near the intro or outro.</string>
+    <string name="player_time_mark_start_title">Intro settings</string>
+    <string name="player_time_mark_end_title">Outro settings</string>
+    <string name="player_time_mark_none">Not set</string>
+    <string name="player_time_mark_here">Mark here</string>
+    <string name="player_time_mark_adjust">Fine tune (seconds)</string>
+    <string name="player_time_mark_clear">Clear</string>
+    <string name="player_time_start_value">Intro %1$s, will skip automatically</string>
+    <string name="player_time_end_remain">Outro %1$s left, will skip automatically</string>
+    <string name="player_time_current_position">Position %1$s</string>
 
     <string name="player_params_speed">Speed</string>
     <string name="player_params_time">Opening &amp; ending</string>

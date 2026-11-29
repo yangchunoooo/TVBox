@@ -11,6 +11,7 @@ import com.github.avbox.osc.player.ExoPlayer
 import com.github.avbox.osc.player.state.LockVisibility
 import com.github.avbox.osc.player.state.PlayerActions
 import com.github.avbox.osc.player.state.SelectDialogState
+import com.github.avbox.osc.player.state.TimeMarkSheetState
 import com.github.avbox.osc.player.thirdparty.PlayerCatalog
 import com.github.avbox.osc.util.AppLog
 import com.github.avbox.osc.util.PlayerUtils
@@ -159,31 +160,7 @@ internal class PlayerActionsDelegate(private val host: VideoPlayerController) : 
 
     override fun onTimeStartClicked() {
         keepControlsAlive()
-        val snapshot = host.progressSnapshot()
-        if (snapshot == null || snapshot.durationMs <= 0) {
-            toast(host.context.getString(R.string.player_time_mark_failed))
-            return
-        }
-        val current = snapshot.positionMs
-        val marked = (host.playerConfig?.optInt("st", 0) ?: 0) * 1000
-        // 已有片头标记且当前仍在片头范围内: 立即跳过, 让点击马上有反馈。
-        if (marked > 0 && current + 3000 < marked) {
-            host.videoView?.seekTo(marked.toLong())
-            host.state.updatePosition(marked)
-            toast(host.context.getString(R.string.player_time_start_skipped))
-            return
-        }
-        if (current > snapshot.durationMs / 2 || current < 1000) {
-            toast(host.context.getString(R.string.player_time_mark_failed))
-            return
-        }
-        host.config.setTimeMark("st", current / 1000)
-        toast(
-            host.context.getString(
-                R.string.player_time_start_marked,
-                PlayerUtils.stringForTime(current),
-            ),
-        )
+        openTimeMarkSheet(isStart = true)
     }
 
     override fun onTimeStartLongClicked() {
@@ -192,6 +169,30 @@ internal class PlayerActionsDelegate(private val host: VideoPlayerController) : 
 
     override fun onTimeEndClicked() {
         keepControlsAlive()
+        openTimeMarkSheet(isStart = false)
+    }
+
+    override fun onTimeEndLongClicked() {
+        host.config.setTimeMark("et", 0)
+    }
+
+    /** 片头/片尾设置弹窗: 支持标记当前位置与按秒微调。 */
+    private fun openTimeMarkSheet(isStart: Boolean) {
+        host.state.openTimeMarkSheet(
+            TimeMarkSheetState(
+                isStart = isStart,
+                title = host.context.getString(
+                    if (isStart) R.string.player_time_mark_start_title
+                    else R.string.player_time_mark_end_title,
+                ),
+                onMarkHere = { markTimeHere(isStart) },
+                onAdjust = { delta -> adjustTimeMark(if (isStart) "st" else "et", delta) },
+                onClear = { host.config.setTimeMark(if (isStart) "st" else "et", 0) },
+            ),
+        )
+    }
+
+    private fun markTimeHere(isStart: Boolean) {
         val snapshot = host.progressSnapshot()
         if (snapshot == null || snapshot.durationMs <= 0) {
             toast(host.context.getString(R.string.player_time_mark_failed))
@@ -199,26 +200,44 @@ internal class PlayerActionsDelegate(private val host: VideoPlayerController) : 
         }
         val current = snapshot.positionMs
         val duration = snapshot.durationMs
-        if (current < duration / 2) {
-            toast(host.context.getString(R.string.player_time_mark_failed))
-            return
+        if (isStart) {
+            if (current > duration / 2 || current < 1000) {
+                toast(host.context.getString(R.string.player_time_mark_failed))
+                return
+            }
+            host.config.setTimeMark("st", current / 1000)
+            toast(
+                host.context.getString(
+                    R.string.player_time_start_marked,
+                    PlayerUtils.stringForTime(current),
+                ),
+            )
+        } else {
+            if (current < duration / 2) {
+                toast(host.context.getString(R.string.player_time_mark_failed))
+                return
+            }
+            val remainMs = (duration - current).coerceAtLeast(0)
+            host.config.setTimeMark("et", remainMs / 1000)
+            toast(
+                host.context.getString(
+                    R.string.player_time_end_marked,
+                    PlayerUtils.stringForTime(remainMs),
+                ),
+            )
         }
-        val remainMs = (duration - current).coerceAtLeast(0)
-        host.config.setTimeMark("et", remainMs / 1000)
-        toast(
-            host.context.getString(
-                R.string.player_time_end_marked,
-                PlayerUtils.stringForTime(remainMs),
-            ),
-        )
+    }
+
+    private fun adjustTimeMark(key: String, delta: Int) {
+        val cfg = host.playerConfig ?: return
+        val current = cfg.optInt(key, 0)
+        val next = (current + delta).coerceAtLeast(0)
+        if (next == current) return
+        host.config.setTimeMark(key, next)
     }
 
     private fun toast(text: String) {
         Toast.makeText(host.context, text, Toast.LENGTH_SHORT).show()
-    }
-
-    override fun onTimeEndLongClicked() {
-        host.config.setTimeMark("et", 0)
     }
 
     override fun onTimeResetClicked() {

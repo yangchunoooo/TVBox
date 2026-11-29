@@ -193,6 +193,15 @@
     <string name="player_time_start_skipped">已跳过片头</string>
     <string name="player_time_end_marked">已标记片尾：%1$s，之后自动跳过</string>
     <string name="player_time_mark_failed">当前位置无法标记，请播放到片头/片尾附近再试</string>
+    <string name="player_time_mark_start_title">片头设置</string>
+    <string name="player_time_mark_end_title">片尾设置</string>
+    <string name="player_time_mark_none">未设置</string>
+    <string name="player_time_mark_here">标记当前位置</string>
+    <string name="player_time_mark_adjust">时间微调（秒）</string>
+    <string name="player_time_mark_clear">清除</string>
+    <string name="player_time_start_value">片头 %1$s，之后自动跳过</string>
+    <string name="player_time_end_remain">片尾剩余 %1$s，自动跳过</string>
+    <string name="player_time_current_position">当前位置 %1$s</string>
 
     <string name="player_params_speed">调整倍速</string>
     <string name="player_params_time">片头片尾</string>

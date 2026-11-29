@@ -95,6 +95,8 @@ object TvFocusController {
         var entry: Boolean,
         /** 该控件不参与其它区域的上下导航(例如左侧资源栏), 避免从内容区按下键时斜跳到侧栏。 */
         var skipVertical: Boolean,
+        /** 左右移动只允许在同一排内进行, 避免一排分类走到最右边时斜跳到下两排的最右控件。 */
+        var rowLock: Boolean,
         var onClick: (() -> Unit)?,
         var windowWidth: Float,
         val focusedState: MutableState<Boolean>,
@@ -173,6 +175,7 @@ object TvFocusController {
         enabled: Boolean,
         entry: Boolean,
         skipVertical: Boolean = false,
+        rowLock: Boolean = false,
         onClick: (() -> Unit)?,
         windowWidth: Float,
         focusedState: MutableState<Boolean>,
@@ -188,6 +191,7 @@ object TvFocusController {
             existing.enabled = enabled
             existing.entry = entry
             existing.skipVertical = skipVertical
+            existing.rowLock = rowLock
             existing.onClick = onClick
             existing.windowWidth = windowWidth
             if (focusedId == id) {
@@ -200,7 +204,7 @@ object TvFocusController {
             return
         }
         val state = focusedState
-        val node = Node(id, scope, layer, page, bounds, enabled, entry, skipVertical, onClick, windowWidth, state)
+        val node = Node(id, scope, layer, page, bounds, enabled, entry, skipVertical, rowLock, onClick, windowWidth, state)
         nodes[id] = node
         if (focusedId == id) {
             state.value = true
@@ -290,12 +294,20 @@ object TvFocusController {
         val cx = current.bounds.center.x
         val cy = current.bounds.center.y
         val vertical = direction == TvDirection.Up || direction == TvDirection.Down
+        val horizontal = direction == TvDirection.Left || direction == TvDirection.Right
         var best: Node? = null
         var bestScore = Float.MAX_VALUE
         for (node in list) {
             if (node.id == current.id) continue
             // 从内容区上下移动时跳过侧栏控件, 只有已经位于侧栏时才允许在侧栏内上下选择。
             if (vertical && node.skipVertical && !current.skipVertical) continue
+            // 同一排内的横向导航: 只接受同一排且纵向范围有重叠的控件, 避免斜跳。
+            if (horizontal && current.rowLock) {
+                if (!node.rowLock) continue
+                val overlap = minOf(node.bounds.bottom, current.bounds.bottom) -
+                    maxOf(node.bounds.top, current.bounds.top)
+                if (overlap <= 0f) continue
+            }
             val dx = node.bounds.center.x - cx
             val dy = node.bounds.center.y - cy
             val primary: Float
@@ -436,6 +448,7 @@ fun Modifier.tvFocusable(
     shape: Shape = RoundedCornerShape(12.dp),
     id: String? = null,
     skipVerticalNav: Boolean = false,
+    rowLockNav: Boolean = false,
 ): Modifier {
     val scope = LocalContext.current.tvFocusScope()
     val layer = LocalTvFocusLayer.current
@@ -473,6 +486,7 @@ fun Modifier.tvFocusable(
                 enabled = currentEnabled,
                 entry = entry,
                 skipVertical = skipVerticalNav,
+                rowLock = rowLockNav,
                 onClick = { currentOnClick?.invoke() },
                 windowWidth = widthPx,
                 focusedState = focusedState,

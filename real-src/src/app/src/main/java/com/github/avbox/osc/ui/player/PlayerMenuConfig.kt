@@ -13,6 +13,8 @@ import com.github.avbox.osc.util.KV
  */
 object PlayerMenuConfig {
 
+    const val PREV = "prev"
+    const val NEXT = "next"
     const val EPISODES = "episodes"
     const val PARAMS = "params"
     const val CAST = "cast"
@@ -26,6 +28,8 @@ object PlayerMenuConfig {
     private const val KEY = "player_menu_order"
 
     private val defaultOrder = listOf(
+        PREV,
+        NEXT,
         EPISODES,
         PARAMS,
         CAST,
@@ -39,6 +43,8 @@ object PlayerMenuConfig {
 
     @StringRes
     fun labelRes(id: String): Int = when (id) {
+        PREV -> R.string.player_prev_short
+        NEXT -> R.string.player_next_short
         EPISODES -> R.string.player_menu_episodes_short
         PARAMS -> R.string.player_menu_params_short
         CAST -> R.string.player_menu_cast_short
@@ -56,8 +62,10 @@ object PlayerMenuConfig {
 
     private fun load(): List<String> {
         val saved = KV.get<String>(KEY, "").orEmpty()
-        val ids = saved.split(",").filter { it.isNotBlank() && it in defaultOrder }
-        return ids.distinct() + defaultOrder.filter { it !in ids }
+        val ids = saved.split(",").filter { it.isNotBlank() && it in defaultOrder }.distinct()
+        // 老版本保存的顺序里没有上集/下集, 补在最前面, 避免它们被排到最后。
+        val head = listOf(PREV, NEXT).filter { it !in ids }
+        return head + ids + defaultOrder.filter { it !in ids && it !in head }
     }
 
     private fun persist() {
