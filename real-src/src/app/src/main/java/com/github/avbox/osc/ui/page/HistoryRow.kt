@@ -66,6 +66,7 @@ internal fun HistoryRow(
     editMode: Boolean,
     selected: Boolean,
     modifier: Modifier = Modifier,
+    focusId: String? = null,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
@@ -73,7 +74,7 @@ internal fun HistoryRow(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .tvFocusable(onClick = onClick, shape = RoundedCornerShape(HistoryCardCorner)),
+            .tvFocusable(onClick = onClick, id = focusId, shape = RoundedCornerShape(HistoryCardCorner)),
         shape = RoundedCornerShape(HistoryCardCorner),
         color = MaterialTheme.colorScheme.cardContainer,
     ) {

@@ -14,6 +14,7 @@ import com.github.avbox.osc.util.VodImages
 import com.google.gson.JsonArray
 import com.google.gson.JsonParser
 
+import android.os.SystemClock
 import java.io.File
 import java.net.InetAddress
 import java.net.UnknownHostException
@@ -28,6 +29,7 @@ import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.X509TrustManager
 
 import okhttp3.Cache
+import okhttp3.Dispatcher
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -87,6 +89,17 @@ object HttpClients {
         builder.followSslRedirects(true)
         builder.proxySelector(proxySelector())
         builder.proxyAuthenticator(proxyAuthenticator())
+
+        // 播放专用: 连接要快(死链尽快重试), 读取要宽(慢速局域网/本地磁盘不要 10s 被判死)。
+        builder.connectTimeout(8000L, TimeUnit.MILLISECONDS)
+        builder.readTimeout(20000L, TimeUnit.MILLISECONDS)
+        builder.writeTimeout(15000L, TimeUnit.MILLISECONDS)
+        builder.callTimeout(0L, TimeUnit.MILLISECONDS)
+        // 独立调度器: 分片/预载可并发拉取, 不与页面请求抢线程。
+        builder.dispatcher(Dispatcher().apply {
+            maxRequests = 64
+            maxRequestsPerHost = 16
+        })
 
         try {
             setOkHttpSsl(builder)
@@ -281,6 +294,11 @@ object HttpClients {
         private var map: ConcurrentHashMap<String, List<InetAddress>>? = null
         private val excludeIps = "2409:8087:6c02:14:100::14,2409:8087:6c02:14:100::18,39.134.108.253,39.134.108.245"
 
+        /** 解析结果缓存, 避免每次建连都走一遍 DoH(单次几十到几百毫秒)。 */
+        private val cache = ConcurrentHashMap<String, CachedLookup>()
+
+        private class CachedLookup(val expiresAt: Long, val addresses: List<InetAddress>)
+
         constructor()
 
         @Throws(UnknownHostException::class)
@@ -295,10 +313,25 @@ object HttpClients {
             assert(hostname != null)
             if (isValidIpAddress(hostname)) {
                 return Collections.singletonList(InetAddress.getByName(hostname))
-            } else {
-                val dns = dnsOverHttps ?: Dns.SYSTEM
-                return dns.lookup(hostname)
             }
+            // 局域网机器名(如 NAS、电视盒子自建服务)不带点, 走系统解析最快也最稳。
+            if (hostname.indexOf('.') < 0) {
+                return Dns.SYSTEM.lookup(hostname)
+            }
+            val cached = cache[hostname]
+            if (cached != null && cached.expiresAt > SystemClock.elapsedRealtime()) {
+                return cached.addresses
+            }
+            val dns = dnsOverHttps ?: Dns.SYSTEM
+            val addresses = dns.lookup(hostname)
+            if (addresses.isNotEmpty()) {
+                cache[hostname] = CachedLookup(SystemClock.elapsedRealtime() + DNS_CACHE_TTL_MS, addresses)
+            }
+            return addresses
+        }
+
+        private companion object {
+            const val DNS_CACHE_TTL_MS = 5 * 60 * 1000L
         }
 
         @Synchronized

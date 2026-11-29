@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.github.avbox.osc.R
 import com.github.avbox.osc.player.state.LockVisibility
 import com.github.avbox.osc.player.state.PlayerActions
+import com.github.avbox.osc.ui.components.PrettyLoadingIndicator
 import com.github.avbox.osc.player.state.PlayerUiState
 
 private val PillShape = RoundedCornerShape(50)
@@ -83,9 +84,9 @@ fun PlayerTipLayer(state: PlayerUiState) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (state.tipLoading) {
-                ContainedLoadingIndicator(
-                    containerColor = Color.White.copy(alpha = 0.2f),
-                    indicatorColor = Color.White,
+                PrettyLoadingIndicator(
+                    modifier = Modifier.size(56.dp),
+                    color = Color.White,
                 )
             } else {
                 Icon(
@@ -159,7 +160,7 @@ fun PlayerSeekHint(state: PlayerUiState) {
 fun PlayerLoadingLayer(state: PlayerUiState) {
     if (!state.loadingVisible) return
     Box(Modifier.fillMaxSize()) {
-        CircularProgressIndicator(
+        PrettyLoadingIndicator(
             modifier = Modifier
                 .align(Alignment.Center)
                 .size(playerDim(R.dimen.vs_50)),

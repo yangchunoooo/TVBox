@@ -23,13 +23,15 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,6 +46,8 @@ import com.github.avbox.osc.data.PlaybackProgress
 import com.github.avbox.osc.ui.WindowSize
 import com.github.avbox.osc.ui.components.LoadState
 import com.github.avbox.osc.ui.components.LoadStateBox
+import com.github.avbox.osc.ui.components.PrettyLoadingIndicator
+import com.github.avbox.osc.ui.components.TvFocusController
 import kotlinx.coroutines.delay
 
 private data class HistoryContent(
@@ -91,7 +95,10 @@ internal fun HistoryTab(
                 .padding(bottom = navBottom),
             contentAlignment = Alignment.Center,
         ) {
-            ContainedLoadingIndicator(Modifier.size(64.dp))
+            PrettyLoadingIndicator(
+                modifier = Modifier.size(64.dp),
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
 
         else -> AnimatedContent(
@@ -115,6 +122,21 @@ internal fun HistoryTab(
                         .padding(bottom = navBottom),
                 )
             } else {
+                // 列表出来后默认选中左起第一个卡片, 遥控器不用再自己找焦点。
+                var autoFocused by remember { mutableStateOf(false) }
+                LaunchedEffect(content.items.firstOrNull()) {
+                    if (autoFocused) return@LaunchedEffect
+                    val first = content.items.firstOrNull() ?: return@LaunchedEffect
+                    val id = historyItemFocusId(first)
+                    repeat(12) {
+                        withFrameNanos { }
+                        if (TvFocusController.focusById(id)) {
+                            autoFocused = true
+                            return@LaunchedEffect
+                        }
+                    }
+                    autoFocused = true
+                }
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     val columns = WindowSize.rowColumns((maxWidth - 32.dp - navStart).value.toInt(), 3)
                     LazyVerticalGrid(
@@ -143,6 +165,7 @@ internal fun HistoryTab(
                                 nowMs = nowMsState,
                                 editMode = editMode,
                                 selected = itemKey in selected,
+                                focusId = historyItemFocusId(item),
                                 modifier = Modifier.animateItem(
                                     fadeInSpec = spring(stiffness = Spring.StiffnessMediumLow),
                                     placementSpec = if (placementAnim) {
@@ -171,9 +194,10 @@ internal fun HistoryTab(
     }
 }
 
+private fun historyItemFocusId(item: VodInfo): String = "history_item_" + HistoryViewModel.key(item)
+
 @Composable
-private fun rememberMinuteTickState(): State<Long> {
-    val nowMs = remember { mutableStateOf(System.currentTimeMillis()) }
+private fun rememberMinuteTickState(): State<Long> {    val nowMs = remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(MINUTE_MS - System.currentTimeMillis() % MINUTE_MS)

@@ -289,9 +289,13 @@ class PlayerEngine(
             .setBufferDurationsMs(
                 DefaultLoadControl.DEFAULT_MIN_BUFFER_MS * bufferTimes,
                 DefaultLoadControl.DEFAULT_MAX_BUFFER_MS * bufferTimes,
-                DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
-                DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+                // 起播阈值: 默认 2.5s 会白等, 本地/局域网源压到 0.8s, 明显更快出画。
+                BUFFER_FOR_PLAYBACK_MS,
+                // 卡顿后恢复阈值: 默认 5s 太久, 压到 2s。
+                BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
             )
+            // 优先按时间而不是按内存决定缓冲, 慢速源更容易攒够起播数据。
+            .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         AppLog.i("echo-exo-low-memory-load-control")
 
@@ -343,16 +347,28 @@ class PlayerEngine(
         mediaSource = mediaSources.getMediaSource(playPath, copyHeaders(currentHeaders))
         val preloadTarget = config.preloadTargetChecker(playPath, headers)
         val playCacheWanted = useDiskCache && config.playCacheEnabled()
-        val mode = SourcePolicy.resolveCacheMode(
-            isLocalProxyUrl = SourcePolicy.isLocalProxyUrl(playPath),
-            isRtmp = SourcePolicy.isRtmp(playPath),
-            preloadTarget = preloadTarget,
-            playCacheWanted = playCacheWanted,
-        )
+        // 本地文件(file/content/绝对路径): 再走一遍磁盘缓存只会多一次读写, 反而更慢。
+        val isLocalFile = playPath.startsWith("file://") ||
+            playPath.startsWith("content://") ||
+            playPath.startsWith("/")
+        val mode = if (isLocalFile) {
+            SourcePolicy.CacheMode.NONE
+        } else {
+            SourcePolicy.resolveCacheMode(
+                isLocalProxyUrl = SourcePolicy.isLocalProxyUrl(playPath),
+                isRtmp = SourcePolicy.isRtmp(playPath),
+                preloadTarget = preloadTarget,
+                playCacheWanted = playCacheWanted,
+            )
+        }
         if (mode == SourcePolicy.CacheMode.NONE) {
             if (preloadTarget || playCacheWanted) {
                 AppLog.i(
-                    (if (SourcePolicy.isRtmp(playPath)) "echo-play-cache-skip-rtmp: " else "echo-play-cache-skip-local-proxy: ") + playPath,
+                    when {
+                        isLocalFile -> "echo-play-cache-skip-local-file: $playPath"
+                        SourcePolicy.isRtmp(playPath) -> "echo-play-cache-skip-rtmp: $playPath"
+                        else -> "echo-play-cache-skip-local-proxy: $playPath"
+                    },
                 )
             }
             return
@@ -1051,6 +1067,12 @@ class PlayerEngine(
         const val ERROR_KIND_UNKNOWN = 0
         const val ERROR_KIND_NETWORK = 1
         const val ERROR_KIND_DECODE = 2
+
+        /** 起播所需的最小缓冲时长(毫秒), 低于默认 2.5s 以加快出画。 */
+        internal const val BUFFER_FOR_PLAYBACK_MS = 800
+
+        /** 卡顿后恢复播放所需缓冲时长(毫秒), 低于默认 5s。 */
+        internal const val BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS = 2000
 
         const val ERROR_TRACK_UNKNOWN = 0
         const val ERROR_TRACK_AUDIO = 1
