@@ -6,10 +6,8 @@
 
 package com.github.avbox.osc.ui.page
 
-import android.app.Activity
+import android.content.Intent
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -74,7 +72,7 @@ import com.github.avbox.osc.player.PlaybackService
 import com.github.avbox.osc.player.state.CastSheetState
 import com.github.avbox.osc.ui.ConfigManageActivity
 import com.github.avbox.osc.ui.PartitionListActivity
-import com.github.avbox.osc.ui.TvInputActivity
+import com.github.avbox.osc.ui.TvPushActivity
 import com.github.avbox.osc.ui.components.ProvideTmdbPosterLookup
 import com.github.avbox.osc.ui.components.SkeletonBox
 import com.github.avbox.osc.ui.components.VodCard
@@ -120,19 +118,7 @@ fun TvHomePage(
     var showSourceSheet by remember { mutableStateOf(false) }
     var castSheet by remember { mutableStateOf<CastSheetState?>(null) }
 
-    val pushTitle = stringResource(R.string.source_push_agent)
     val castMessage = stringResource(R.string.tv_home_cast_select_video)
-    val pushLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val url = result.data?.getStringExtra(TvInputActivity.EXTRA_RESULT)?.trim().orEmpty()
-            if (url.isNotEmpty()) {
-                // 标题留空, 避免详情页把整条 URL 当成片名再触发一次资源搜索。
-                context.jumpToDetail(url, "push_agent", "", null)
-            }
-        }
-    }
     // 首页投屏: 直接对当前正在播放的内容发起 DLNA 投屏。
     val openCast: () -> Unit = {
         val engine = PlaybackService.peek()
@@ -229,8 +215,9 @@ fun TvHomePage(
                                 R.string.source_push_agent,
                                 Icons.AutoMirrored.Filled.Send,
                                 {
-                                    pushLauncher.launch(
-                                        TvInputActivity.buildIntent(context, pushTitle, ""),
+                                    // 扫码推送: 进入独立页面显示二维码, 手机上传文件到电视根目录。
+                                    context.startActivity(
+                                        Intent(context, TvPushActivity::class.java),
                                     )
                                 },
                             ),

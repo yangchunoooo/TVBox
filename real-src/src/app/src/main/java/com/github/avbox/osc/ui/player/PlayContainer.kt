@@ -776,6 +776,18 @@ class PlayContainer(activity: Activity) : FrameLayout(activity), CustomAdapt, Pl
         return true
     }
 
+    /**
+     * 遥控器: 全屏播放中且控件/面板都隐藏时, 方向键应留给播放器做快进/快退。
+     * 返回 true 时调用方需关闭焦点引擎拦截, 否则左右键会被当成列表导航而无法快进。
+     */
+    fun remoteDirectionsToPlayer(): Boolean {
+        if (!::playerController.isInitialized) return false
+        if (!isPlaybackActive()) return false
+        val ui = playerController.getUiState()
+        if (ui.previewMode) return false
+        return !ui.controlsVisible && !ui.overlayPanelOpen
+    }
+
     /** 电视/遥控器:左右方向键快退/快进(毫秒)。无播放内核时返回 false。 */
     fun remoteSeekBy(deltaMs: Long): Boolean {
         val view = kernelView ?: return false
