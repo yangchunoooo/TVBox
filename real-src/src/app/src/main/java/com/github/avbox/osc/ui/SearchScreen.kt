@@ -3,6 +3,8 @@
 package com.github.avbox.osc.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -51,6 +54,8 @@ import com.github.avbox.osc.ui.components.SearchField
 import com.github.avbox.osc.ui.components.VodCardMenu
 import com.github.avbox.osc.ui.components.glassTopBarSurface
 import com.github.avbox.osc.ui.components.rememberVodCardMenuState
+import com.github.avbox.osc.ui.components.tvFocusable
+import com.github.avbox.osc.util.ScreenUtils
 import com.github.avbox.osc.ui.page.jumpToSearch
 import com.github.avbox.osc.ui.page.openVodCardOrDetail
 import kotlinx.coroutines.delay
@@ -112,6 +117,18 @@ fun SearchScreen(vm: SearchViewModel = rememberSearchViewModel()) {
         vm.search(t)
     }
 
+    // 电视盒子通常没有可用输入法: 聚焦搜索框后按确认键打开全屏遥控键盘。
+    val isTv = remember(context) { ScreenUtils.isTv(context) }
+    val tvKeyboardTitle = stringResource(R.string.common_search)
+    val tvInputLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val text = result.data?.getStringExtra(TvInputActivity.EXTRA_RESULT)?.trim().orEmpty()
+            if (text.isNotEmpty()) submit(text)
+        }
+    }
+
     AppTopBarScaffold(
         collapseEnabled = false,
         titleContent = {
@@ -121,7 +138,22 @@ fun SearchScreen(vm: SearchViewModel = rememberSearchViewModel()) {
                 onSearch = { submit(query) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 4.dp),
+                    .padding(start = 4.dp)
+                    .then(
+                        if (isTv) {
+                            Modifier.tvFocusable(
+                                onClick = {
+                                    tvInputLauncher.launch(
+                                        TvInputActivity.buildIntent(context, tvKeyboardTitle, query),
+                                    )
+                                },
+                                entry = true,
+                                shape = RoundedCornerShape(20.dp),
+                            )
+                        } else {
+                            Modifier
+                        }
+                    ),
                 trailing = {
                     LayoutSwitchAction(
                         selected = resultLayout,
@@ -137,6 +169,7 @@ fun SearchScreen(vm: SearchViewModel = rememberSearchViewModel()) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
+                    .tvFocusable(onClick = { activity?.finish() }, shape = CircleShape)
                     .glassTopBarSurface(CircleShape, MaterialTheme.colorScheme.surfaceBright)
                     .clickable { activity?.finish() },
                 contentAlignment = Alignment.Center,

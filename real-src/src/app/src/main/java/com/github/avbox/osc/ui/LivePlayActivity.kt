@@ -798,6 +798,15 @@ class LivePlayActivity : BaseActivity() {
                 playNextSource()
                 return true
             }
+            // 遥控器没有触摸"单击", 用确认键进入/唤出全屏控制层, 否则无法全屏播放。
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                if (fullScreen) {
+                    if (vm.toggleOverlay()) overlay.scheduleOverlayHide()
+                } else {
+                    applyFullscreen(true)
+                }
+                return true
+            }
         }
         return super.onKeyDown(keyCode, event)
     }

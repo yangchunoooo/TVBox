@@ -47,6 +47,7 @@ import com.github.avbox.osc.R
 import com.github.avbox.osc.bean.VodInfo
 import com.github.avbox.osc.data.EpisodeTotals
 import com.github.avbox.osc.ui.components.VodPoster
+import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.theme.cardContainer
 import com.github.avbox.osc.util.TimeAgoUnit
 import com.github.avbox.osc.util.timeAgoValueOf
@@ -70,7 +71,9 @@ internal fun HistoryRow(
 ) {
     var progressEntered by rememberSaveable { mutableStateOf(false) }
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .tvFocusable(onClick = onClick, shape = RoundedCornerShape(HistoryCardCorner)),
         shape = RoundedCornerShape(HistoryCardCorner),
         color = MaterialTheme.colorScheme.cardContainer,
     ) {

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.github.avbox.osc.R
 import com.github.avbox.osc.ui.components.SettingsIconBadge
 import com.github.avbox.osc.ui.components.clearFocusOnDrag
+import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.page.ManageActionIcon
 import com.github.avbox.osc.ui.settings.UiSettingsState
 import com.github.avbox.osc.ui.theme.cardContainer
@@ -213,6 +214,10 @@ internal fun SearchIdleContent(
                                     Row(
                                         modifier = Modifier
                                             .weight(1f)
+                                            .tvFocusable(
+                                                onClick = { onSearch(title) },
+                                                shape = RoundedCornerShape(8.dp),
+                                            )
                                             .clip(RoundedCornerShape(8.dp))
                                             .clickable { onSearch(title) }
                                             .padding(vertical = 8.dp),

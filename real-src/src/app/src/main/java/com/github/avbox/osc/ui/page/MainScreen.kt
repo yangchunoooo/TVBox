@@ -240,7 +240,8 @@ private fun MainContent() {
     val navAxis = NavMetrics.axisFor(currentWindowWidthClass())
     val railMode = navAxis == NavAxis.Vertical
     val tvHome = isTv && pagerState.targetPage == AppTab.HOME.ordinal
-    val surfaceNavVisible = !liquidGlassEnabled && !tvHome
+    // 电视端不再显示左侧/底部导航栏: 首页自带各功能入口, 记录/收藏/设置页通过返回键回首页。
+    val surfaceNavVisible = !liquidGlassEnabled && !isTv
     val navBarsPadding = WindowInsets.navigationBars.asPaddingValues()
     val navBandExtent = NavMetrics.BAND_EXTENT_DP.dp
     val liquidBackdropBounds: (Size) -> Rect? = remember(density, navBandExtent, navAxis) {
@@ -255,7 +256,7 @@ private fun MainContent() {
     }
     val navReserve = NavMetrics.reserveDp(liquidGlassEnabled, navAxis).dp
     val pageContentPadding: PaddingValues = when {
-        tvHome -> PaddingValues(0.dp)
+        isTv -> PaddingValues(0.dp)
         railMode -> PaddingValues(
             start = navReserve + navBarsPadding.calculateStartPadding(layoutDirection),
             bottom = navBarsPadding.calculateBottomPadding(),
@@ -406,7 +407,7 @@ private fun MainContent() {
                     }
                 }
             }
-            if (liquidGlassEnabled && !tvHome) {
+            if (liquidGlassEnabled && !isTv && !tvHome) {
                 val homeHorizontal = HomeSettings.layoutFlow.collectAsStateWithLifecycle().value ==
                     HomeSettings.HomeLayout.Horizontal
                 if (navAxis == NavAxis.Horizontal && !homeHorizontal) {

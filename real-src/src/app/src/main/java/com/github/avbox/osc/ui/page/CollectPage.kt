@@ -53,6 +53,7 @@ import com.github.avbox.osc.ui.WindowSize
 import com.github.avbox.osc.ui.components.LoadState
 import com.github.avbox.osc.ui.components.LoadStateBox
 import com.github.avbox.osc.ui.components.VodPoster
+import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.settings.UiSettingsState
 import com.github.avbox.osc.util.SubscribeList
 import kotlinx.coroutines.launch
@@ -197,6 +198,7 @@ private fun CollectCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
+                .tvFocusable(onClick = onClick, shape = RoundedCornerShape(16.dp))
                 .clip(RoundedCornerShape(16.dp))
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         ) {

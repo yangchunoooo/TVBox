@@ -38,6 +38,7 @@ import com.github.avbox.osc.bean.Movie
 import com.github.avbox.osc.ui.components.VodCard
 import com.github.avbox.osc.ui.components.VodCardStyle
 import com.github.avbox.osc.ui.components.clearFocusOnDrag
+import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.theme.filterChipColors
 
 @Composable
@@ -78,22 +79,32 @@ internal fun SearchListResults(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             item(key = "filter_all") {
+                                val selectAll: () -> Unit = { onSelectSource(null) }
                                 FilterChip(
                                     selected = selectedSource == null,
-                                    onClick = { onSelectSource(null) },
+                                    onClick = selectAll,
+                                    modifier = Modifier.tvFocusable(
+                                        onClick = selectAll,
+                                        shape = RoundedCornerShape(20.dp),
+                                    ),
                                     label = { Text(stringResource(R.string.common_all)) },
                                     shape = RoundedCornerShape(20.dp),
                                     colors = MaterialTheme.colorScheme.filterChipColors(),
                                 )
                             }
                             items(done, key = { "filter_${it.sourceKey}" }) { result ->
+                                val selectSource: () -> Unit = {
+                                    onSelectSource(
+                                        if (selectedSource == result.sourceKey) null else result.sourceKey,
+                                    )
+                                }
                                 FilterChip(
                                     selected = selectedSource == result.sourceKey,
-                                    onClick = {
-                                        onSelectSource(
-                                            if (selectedSource == result.sourceKey) null else result.sourceKey,
-                                        )
-                                    },
+                                    onClick = selectSource,
+                                    modifier = Modifier.tvFocusable(
+                                        onClick = selectSource,
+                                        shape = RoundedCornerShape(20.dp),
+                                    ),
                                     label = { Text(result.sourceName) },
                                     shape = RoundedCornerShape(20.dp),
                                     colors = MaterialTheme.colorScheme.filterChipColors(),
@@ -120,6 +131,12 @@ internal fun SearchListResults(
                     )
                     Row(
                         modifier = Modifier
+                            .tvFocusable(
+                                onClick = {
+                                    PartitionListActivity.startForSearch(context, result.videos, result.sourceName)
+                                },
+                                shape = RoundedCornerShape(18.dp),
+                            )
                             .clip(RoundedCornerShape(18.dp))
                             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f))
                             .clickable {

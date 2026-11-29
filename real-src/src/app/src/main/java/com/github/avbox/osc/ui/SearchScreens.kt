@@ -70,6 +70,7 @@ import com.github.avbox.osc.util.SearchSettingsState
 import com.github.avbox.osc.ui.components.ClearFocusOnImeDismiss
 import com.github.avbox.osc.ui.components.PressableCard
 import com.github.avbox.osc.ui.components.VodPoster
+import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.components.clearFocusOnDrag
 import com.github.avbox.osc.ui.components.glassSurface
 import com.github.avbox.osc.ui.WindowSize
@@ -96,6 +97,7 @@ internal fun HistoryChip(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
+                .tvFocusable(onClick = onClick, shape = RoundedCornerShape(20.dp))
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
         )
@@ -433,7 +435,9 @@ internal fun SearchRailItem(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceBright,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .tvFocusable(onClick = onClick, shape = RoundedCornerShape(16.dp)),
     ) {
         Row(
             modifier = Modifier.padding(start = 10.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),

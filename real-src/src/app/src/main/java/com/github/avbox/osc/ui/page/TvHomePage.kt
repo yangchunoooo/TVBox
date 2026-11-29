@@ -1,6 +1,7 @@
 @file:OptIn(
     androidx.compose.material3.ExperimentalMaterial3Api::class,
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
 )
 
 package com.github.avbox.osc.ui.page
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -66,7 +68,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.avbox.osc.R
+import com.github.avbox.osc.bean.CastVideo
 import com.github.avbox.osc.bean.Movie
+import com.github.avbox.osc.player.PlaybackService
+import com.github.avbox.osc.player.state.CastSheetState
 import com.github.avbox.osc.ui.ConfigManageActivity
 import com.github.avbox.osc.ui.PartitionListActivity
 import com.github.avbox.osc.ui.TvInputActivity
@@ -77,6 +82,7 @@ import com.github.avbox.osc.ui.components.VodCardMenu
 import com.github.avbox.osc.ui.components.VodCardStyle
 import com.github.avbox.osc.ui.components.rememberVodCardMenuState
 import com.github.avbox.osc.ui.components.tvFocusable
+import com.github.avbox.osc.ui.player.CastSheet
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -112,6 +118,7 @@ fun TvHomePage(
         onCollectToggle = vm::toggleVideoCollect,
     )
     var showSourceSheet by remember { mutableStateOf(false) }
+    var castSheet by remember { mutableStateOf<CastSheetState?>(null) }
 
     val pushTitle = stringResource(R.string.source_push_agent)
     val castMessage = stringResource(R.string.tv_home_cast_select_video)
@@ -121,8 +128,22 @@ fun TvHomePage(
         if (result.resultCode == Activity.RESULT_OK) {
             val url = result.data?.getStringExtra(TvInputActivity.EXTRA_RESULT)?.trim().orEmpty()
             if (url.isNotEmpty()) {
-                context.jumpToDetail(url, "push_agent", url, null)
+                // 标题留空, 避免详情页把整条 URL 当成片名再触发一次资源搜索。
+                context.jumpToDetail(url, "push_agent", "", null)
             }
+        }
+    }
+    // 首页投屏: 直接对当前正在播放的内容发起 DLNA 投屏。
+    val openCast: () -> Unit = {
+        val engine = PlaybackService.peek()
+        val bridge = engine?.headlessBridge()
+        val url = bridge?.currentUrl()
+        if (engine == null || bridge == null || url.isNullOrEmpty()) {
+            Toast.makeText(context, castMessage, Toast.LENGTH_SHORT).show()
+        } else {
+            castSheet = CastSheetState(
+                CastVideo(url, engine.controller().vod()?.name, null, bridge.currentPosition() / 1000L),
+            ) {}
         }
     }
 
@@ -216,16 +237,19 @@ fun TvHomePage(
                             TvHomeAction(
                                 R.string.common_cast,
                                 Icons.Filled.Cast,
-                                { Toast.makeText(context, castMessage, Toast.LENGTH_SHORT).show() },
+                                openCast,
                             ),
                             TvHomeAction(R.string.tv_home_settings, Icons.Filled.Settings, onOpenSettings),
                         )
-                        LazyRow(
-                            modifier = Modifier.padding(bottom = 16.dp),
+                        // 用 FlowRow 自动换行铺满整行, 避免后面的"推送/投屏/设置"被挤到屏幕外够不到。
+                        FlowRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            items(actions) { action ->
+                            actions.forEach { action ->
                                 TvHomeCapsule(
                                     text = stringResource(action.labelRes),
                                     icon = action.icon,
@@ -291,6 +315,9 @@ fun TvHomePage(
             )
         }
         VodCardMenu(vodMenu) { context.jumpToSearch(it) }
+        castSheet?.let { sheet ->
+            CastSheet(sheet) { castSheet = null }
+        }
     }
 }
 

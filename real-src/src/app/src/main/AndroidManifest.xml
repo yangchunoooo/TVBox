@@ -139,6 +139,9 @@
             android:name=".ui.TvInputActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.TvPushActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.TvFilePickerActivity"
             android:exported="false" />
 

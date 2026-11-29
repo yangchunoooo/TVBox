@@ -100,6 +100,14 @@
     <string name="tv_home_settings">设置</string>
     <string name="tv_home_update_recommend">更新推荐</string>
     <string name="tv_home_cast_select_video">请从影片详情或播放页发起投屏</string>
+    <string name="tv_push_title">推送到电视</string>
+    <string name="tv_push_scan_hint">用手机扫描二维码</string>
+    <string name="tv_push_scan_desc">手机与电视连接同一 Wi-Fi，扫码后在手机上选择文件上传。</string>
+    <string name="tv_push_target_hint">文件将保存到电视根目录：%1$s</string>
+    <string name="tv_push_types">支持压缩包、图片、安装包等任意文件</string>
+    <string name="tv_push_server_failed">上传服务未启动，请点重试</string>
+    <string name="tv_push_retry">重试</string>
+    <string name="tv_push_back">返回</string>
 
     <string name="search_settings">搜索设置</string>
     <string name="search_no_site">未选择搜索站点，请到首页「搜索设置」里勾选</string>

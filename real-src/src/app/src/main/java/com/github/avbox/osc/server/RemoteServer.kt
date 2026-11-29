@@ -23,6 +23,7 @@ import com.google.gson.JsonObject
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.PushbackInputStream
@@ -195,6 +196,12 @@ class RemoteServer(port: Int, context: Context) : NanoHTTPD(port) {
                     } catch (th: Throwable) {
                         return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.INTERNAL_ERROR, NanoHTTPD.MIME_PLAINTEXT, th.message)
                     }
+                } else if (fileName == "/push") {
+                    return NanoHTTPD.newFixedLengthResponse(
+                        NanoHTTPD.Response.Status.OK,
+                        "text/html; charset=utf-8",
+                        PUSH_PAGE,
+                    )
                 } else if (fileName == "/dns-query") {
                     val name = session.parms["name"]
                     var rs = ByteArray(0)
@@ -228,6 +235,10 @@ class RemoteServer(port: Int, context: Context) : NanoHTTPD(port) {
                     }
                 }
             } else if (session.method == NanoHTTPD.Method.POST) {
+                // 手机扫码上传: 直接按原始字节流写盘, 避免 multipart 先缓存临时文件再拷贝。
+                if (fileName == "/upload") {
+                    return handleUpload(session)
+                }
                 val files = HashMap<String, String>()
                 try {
                     if (session.headers.containsKey("content-type")) {
@@ -338,6 +349,95 @@ class RemoteServer(port: Int, context: Context) : NanoHTTPD(port) {
         return address != null && (address.startsWith("127.") || address == "::1")
     }
 
+    private fun handleUpload(session: NanoHTTPD.IHTTPSession): NanoHTTPD.Response {
+        val rawName = session.parms["name"]?.trim().orEmpty()
+        val safeName = sanitizeFileName(rawName)
+        if (safeName.isEmpty()) {
+            return createPlainTextResponse(NanoHTTPD.Response.Status.BAD_REQUEST, "missing file name")
+        }
+        val root = Environment.getExternalStorageDirectory()
+        val target = uniqueFile(File(root, safeName))
+        val length = session.headers["content-length"]?.toLongOrNull() ?: -1L
+        try {
+            FileOutputStream(target).use { output ->
+                val input = session.inputStream
+                val buffer = ByteArray(64 * 1024)
+                if (length >= 0) {
+                    var remaining = length
+                    while (remaining > 0) {
+                        val read = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+                        if (read <= 0) break
+                        output.write(buffer, 0, read)
+                        remaining -= read
+                    }
+                } else {
+                    input.copyTo(output, buffer.size)
+                }
+                output.flush()
+            }
+            AppLog.i("echo-push-upload saved=" + target.absolutePath + " size=" + target.length())
+            val body = "{\"ok\":true,\"name\":\"" + escapeJson(target.name) +
+                "\",\"path\":\"" + escapeJson(target.absolutePath) +
+                "\",\"size\":" + target.length() + "}"
+            return NanoHTTPD.newFixedLengthResponse(
+                NanoHTTPD.Response.Status.OK,
+                "application/json; charset=utf-8",
+                body,
+            )
+        } catch (th: Throwable) {
+            AppLog.e("echo-push-upload failed", th)
+            return createPlainTextResponse(
+                NanoHTTPD.Response.Status.INTERNAL_ERROR,
+                "save failed: " + th.message,
+            )
+        }
+    }
+
+    private fun sanitizeFileName(input: String): String {
+        var name = input.substringAfterLast('/').substringAfterLast('\\').trim()
+            .replace("\u0000", "")
+            .replace(Regex("[\\r\\n]"), "_")
+        if (name == "." || name == "..") name = ""
+        if (name.length > 120) {
+            val dot = name.lastIndexOf('.')
+            name = if (dot > 0 && name.length - dot <= 12) {
+                name.substring(0, 110) + name.substring(dot)
+            } else {
+                name.substring(0, 120)
+            }
+        }
+        return name
+    }
+
+    private fun uniqueFile(file: File): File {
+        if (!file.exists()) return file
+        val base = file.nameWithoutExtension
+        val ext = file.extension
+        var index = 1
+        while (index < 10000) {
+            val candidate = File(
+                file.parentFile,
+                if (ext.isEmpty()) "$base($index)" else "$base($index).$ext",
+            )
+            if (!candidate.exists()) return candidate
+            index++
+        }
+        return file
+    }
+
+    private fun escapeJson(text: String): String = buildString {
+        for (ch in text) {
+            when (ch) {
+                '\\' -> append("\\\\")
+                '"' -> append("\\\"")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                else -> if (ch < ' ') append(' ') else append(ch)
+            }
+        }
+    }
+
     private fun fileTime(time: Long, fmt: String): String {
         val calendar = Calendar.getInstance()
         calendar.setTimeInMillis(time)
@@ -390,6 +490,118 @@ class RemoteServer(port: Int, context: Context) : NanoHTTPD(port) {
         var serverPort = 9978
 
         private const val M3U8_SLOT_LIMIT = 4
+
+        private val PUSH_PAGE = """
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<title>推送到电视</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;background:#0b1220;color:#e8eef8;min-height:100vh;padding:24px 18px 40px}
+h1{font-size:22px;margin-bottom:8px}
+.desc{color:#9fb0c6;font-size:14px;line-height:1.6;margin-bottom:18px}
+.pick{display:flex;align-items:center;justify-content:center;height:120px;border:2px dashed #2f4a6d;border-radius:16px;background:#101c2f;color:#7fb2ff;font-size:16px;margin-bottom:16px;position:relative;overflow:hidden}
+.pick input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
+button{width:100%;height:52px;border:0;border-radius:14px;background:#2f7bff;color:#fff;font-size:17px;font-weight:600}
+button:disabled{background:#2a3b55;color:#8093ab}
+.list{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.item{background:#101c2f;border-radius:12px;padding:12px 14px}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:8px}
+.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.state{color:#9fb0c6;flex:none}
+.bar{height:6px;border-radius:3px;background:#22344d;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#2f7bff;transition:width .15s}
+.item.done .bar i{background:#2ecc71}
+.item.err .bar i{background:#ff5c5c}
+.tip{margin-top:18px;color:#6f839c;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<h1>推送到电视</h1>
+<div class="desc">选择手机里的文件，上传后会保存到电视根目录。支持压缩包、图片、安装包等任意文件。</div>
+<label class="pick">点击选择文件<input id="file" type="file" multiple/></label>
+<button id="upload" disabled>开始上传</button>
+<div class="list" id="list"></div>
+<div class="tip">请保持手机与电视连接同一 Wi-Fi，上传过程中不要关闭本页面。</div>
+<script>
+var input=document.getElementById('file');
+var btn=document.getElementById('upload');
+var list=document.getElementById('list');
+var files=[];
+input.addEventListener('change',function(){
+  files=Array.prototype.slice.call(input.files||[]);
+  btn.disabled=files.length===0;
+  list.innerHTML='';
+});
+btn.addEventListener('click',function(){
+  if(!files.length)return;
+  btn.disabled=true;
+  uploadNext(0);
+});
+function addItem(name){
+  var el=document.createElement('div');
+  el.className='item';
+  var row=document.createElement('div');
+  row.className='row';
+  var n=document.createElement('div');
+  n.className='name';
+  n.textContent=name;
+  var s=document.createElement('div');
+  s.className='state';
+  s.textContent='等待中';
+  row.appendChild(n);
+  row.appendChild(s);
+  var bar=document.createElement('div');
+  bar.className='bar';
+  var progress=document.createElement('i');
+  bar.appendChild(progress);
+  el.appendChild(row);
+  el.appendChild(bar);
+  list.appendChild(el);
+  return {el:el,state:s,bar:progress};
+}
+function uploadNext(index){
+  if(index>=files.length){
+    var button=document.getElementById('upload');
+    button.textContent='全部完成';
+    return;
+  }
+  var f=files[index];
+  var view=addItem(f.name);
+  view.state.textContent='上传中';
+  var xhr=new XMLHttpRequest();
+  xhr.open('POST','/upload?name='+encodeURIComponent(f.name));
+  xhr.upload.onprogress=function(e){
+    if(e.lengthComputable){
+      var pc=Math.round(e.loaded*100/e.total);
+      view.bar.style.width=pc+'%';
+    }
+  };
+  xhr.onload=function(){
+    if(xhr.status>=200&&xhr.status<300){
+      view.el.className='item done';
+      view.bar.style.width='100%';
+      view.state.textContent='已完成';
+    }else{
+      view.el.className='item err';
+      view.state.textContent='失败';
+    }
+    uploadNext(index+1);
+  };
+  xhr.onerror=function(){
+    view.el.className='item err';
+    view.state.textContent='失败';
+    uploadNext(index+1);
+  };
+  xhr.send(f);
+}
+</script>
+</body>
+</html>
+"""
 
         private val m3u8Seq = AtomicLong(0)
 
