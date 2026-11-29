@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,6 +62,7 @@ import com.github.avbox.osc.bean.VodInfo
 import com.github.avbox.osc.data.EpisodeMatcher
 import com.github.avbox.osc.ui.components.AVBoxBottomSheet
 import com.github.avbox.osc.ui.components.LocalSheetDismiss
+import com.github.avbox.osc.ui.components.TvFocusController
 import com.github.avbox.osc.ui.components.tvFocusable
 import com.github.avbox.osc.ui.theme.filterChipColors
 import com.github.avbox.osc.util.TmdbImages
@@ -367,6 +369,10 @@ internal fun EpisodeSheet(vm: DetailViewModel, slideFromEnd: Boolean, showQualit
         if (show && playIndex >= 0) {
             selectedGroup = playIndex / groupCount
             if (playIndex in episodes.indices) gridState.scrollToItem(playIndex)
+            // 等这一格组合并布局完成, 再把遥控器焦点落到当前播放的集数上。
+            withFrameNanos { }
+            withFrameNanos { }
+            TvFocusController.focusById("episode_$playIndex")
         }
     }
 
@@ -393,12 +399,18 @@ internal fun EpisodeSheet(vm: DetailViewModel, slideFromEnd: Boolean, showQualit
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     itemsIndexed(qualityOptions) { index, option ->
+                        val selectQuality = { vm.switchQuality(index) }
                         FilterChip(
                             selected = index == qualitySelected,
-                            onClick = { vm.switchQuality(index) },
+                            onClick = selectQuality,
                             label = { Text(option) },
                             shape = RoundedCornerShape(20.dp),
                             colors = MaterialTheme.colorScheme.filterChipColors(),
+                            modifier = Modifier.tvFocusable(
+                                onClick = selectQuality,
+                                id = "episode_quality_$index",
+                                shape = RoundedCornerShape(20.dp),
+                            ),
                         )
                     }
                 }
@@ -410,15 +422,21 @@ internal fun EpisodeSheet(vm: DetailViewModel, slideFromEnd: Boolean, showQualit
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     itemsIndexed(groups) { index, label ->
+                        val selectGroup: () -> Unit = {
+                            selectedGroup = index
+                            gridScope.launch { gridState.scrollToItem(index * groupCount) }
+                        }
                         FilterChip(
                             selected = index == selectedGroup,
-                            onClick = {
-                                selectedGroup = index
-                                gridScope.launch { gridState.scrollToItem(index * groupCount) }
-                            },
+                            onClick = selectGroup,
                             label = { Text(label) },
                             shape = RoundedCornerShape(20.dp),
                             colors = MaterialTheme.colorScheme.filterChipColors(),
+                            modifier = Modifier.tvFocusable(
+                                onClick = selectGroup,
+                                id = "episode_group_$index",
+                                shape = RoundedCornerShape(20.dp),
+                            ),
                         )
                     }
                 }
@@ -446,15 +464,22 @@ internal fun EpisodeSheet(vm: DetailViewModel, slideFromEnd: Boolean, showQualit
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 gridItemsIndexed(episodes) { index, ep ->
+                    val selectEpisode = {
+                        vm.onEpisodeClick(index)
+                        dismissAnimated()
+                    }
                     FilterChip(
                         selected = index == playIndex,
-                        onClick = {
-                            vm.onEpisodeClick(index)
-                            dismissAnimated()
-                        },
+                        onClick = selectEpisode,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(40.dp),
+                            .height(40.dp)
+                            .tvFocusable(
+                                onClick = selectEpisode,
+                                id = "episode_$index",
+                                entry = index == playIndex,
+                                shape = RoundedCornerShape(12.dp),
+                            ),
                         label = {
                             Text(
                                 text = ep.name ?: (index + 1).toString(),

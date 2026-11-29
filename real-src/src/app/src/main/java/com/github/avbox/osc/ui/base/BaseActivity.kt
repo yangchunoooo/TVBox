@@ -333,8 +333,9 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
 
     private fun ensureFocusedVisible(direction: TvDirection) {
         // 播放器控件/面板可见时, 方向键只在控件间导航, 不要对播放画面派发滑动手势
-        // (否则会被播放器识别成亮度/音量手势)。
-        if (PlayerTvFocusGate.active) return
+        // (否则会被播放器识别成亮度/音量手势)。但播放器上的弹窗(选集/设置)有自己的焦点层,
+        // 这时需要正常滚动弹窗内的列表。
+        if (PlayerTvFocusGate.active && !TvFocusController.hasOverlayLayer()) return
         if (direction != TvDirection.Up && direction != TvDirection.Down &&
             direction != TvDirection.Left && direction != TvDirection.Right
         ) {
@@ -380,7 +381,8 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
      */
     private fun scrollListByGesture(direction: TvDirection): Boolean {
         // 播放器菜单可见时没有可滚动的列表, 直接消费按键, 避免误触发亮度/音量手势。
-        if (PlayerTvFocusGate.active) return true
+        // 弹窗层(选集/设置)除外: 那里需要滚动列表。
+        if (PlayerTvFocusGate.active && !TvFocusController.hasOverlayLayer()) return true
         if (direction != TvDirection.Up && direction != TvDirection.Down &&
             direction != TvDirection.Left && direction != TvDirection.Right
         ) {
@@ -464,6 +466,9 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
         if (!tvFocusEngineEnabled()) return super.dispatchKeyEvent(event)
         if (!tvFocusInterceptEnabled()) return super.dispatchKeyEvent(event)
         if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
+            if (event.action == KeyEvent.ACTION_DOWN && PlayerTvFocusGate.active) {
+                PlayerTvFocusGate.onRemoteInteraction()
+            }
             val direction = when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP -> TvDirection.Up
                 KeyEvent.KEYCODE_DPAD_DOWN -> TvDirection.Down

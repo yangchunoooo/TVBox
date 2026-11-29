@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.github.avbox.osc.ui.components.tvFocusable
 import androidx.compose.material3.Text
@@ -221,8 +222,12 @@ private fun PlayerTextActions(
             horizontalArrangement = Arrangement.spacedBy(playerDim(R.dimen.vs_5)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            items(order.size) { index ->
-                PlayerTextActionItem(id = order[index], actions = actions)
+            itemsIndexed(order) { index, id ->
+                PlayerTextActionItem(
+                    id = id,
+                    actions = actions,
+                    isFirst = index == 0,
+                )
             }
         }
     } else {
@@ -231,8 +236,12 @@ private fun PlayerTextActions(
             horizontalArrangement = Arrangement.spacedBy(playerDim(R.dimen.vs_5)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            order.forEach { id ->
-                PlayerTextActionItem(id = id, actions = actions)
+            order.forEachIndexed { index, id ->
+                PlayerTextActionItem(
+                    id = id,
+                    actions = actions,
+                    isFirst = index == 0,
+                )
             }
         }
     }
@@ -243,6 +252,7 @@ private fun PlayerTextActionItem(
     id: String,
     actions: PlayerActions,
     modifier: Modifier = Modifier,
+    isFirst: Boolean = false,
 ) {
     val shape = RoundedCornerShape(12.dp)
     val onClick: () -> Unit = {
@@ -263,7 +273,11 @@ private fun PlayerTextActionItem(
     Box(
         modifier = modifier
             .height(playerDim(R.dimen.vs_40))
-            .tvFocusable(onClick = onClick, shape = shape)
+            .tvFocusable(
+                onClick = onClick,
+                shape = shape,
+                id = if (isFirst) PlayerMenuConfig.FIRST_ITEM_ID else null,
+            )
             .padding(horizontal = playerDim(R.dimen.vs_8)),
         contentAlignment = Alignment.Center,
     ) {

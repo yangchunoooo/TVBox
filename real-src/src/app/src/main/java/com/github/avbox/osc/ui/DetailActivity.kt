@@ -455,17 +455,20 @@ class DetailActivity : BaseActivity(), PageHost {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val container = playContainer
         if (event.action == KeyEvent.ACTION_DOWN && container != null) {
+            // 有弹窗/面板层时方向键全部交给焦点引擎在面板内导航, 不再做快进快退或唤出。
+            val overlay = TvFocusController.hasOverlayLayer()
             // 播放中控件隐藏时, 左右键直接快退/快进。必须在 super 之前处理,
             // 否则 Compose 的焦点系统会先把方向键吞掉, 表现为遥控器左右键无效。
-            if (container.remoteDirectionsToPlayer()) {
+            if (!overlay && container.remoteDirectionsToPlayer()) {
                 when (event.keyCode) {
                     KeyEvent.KEYCODE_DPAD_LEFT,
                     KeyEvent.KEYCODE_MEDIA_REWIND -> if (container.remoteSeekBy(-10_000L)) return true
                     KeyEvent.KEYCODE_DPAD_RIGHT,
                     KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> if (container.remoteSeekBy(10_000L)) return true
+                    KeyEvent.KEYCODE_DPAD_UP -> if (container.remoteShowEpisodes()) return true
                 }
             }
-            if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && container.remoteShowControls()) return true
+            if (!overlay && event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && container.remoteShowControls()) return true
         }
         return super.dispatchKeyEvent(event)
     }

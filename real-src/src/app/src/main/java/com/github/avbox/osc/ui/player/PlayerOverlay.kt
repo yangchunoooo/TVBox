@@ -75,8 +75,13 @@ fun PlayerOverlay(
         )
     }
     // 播放器界面销毁时必须复位全局门控, 否则其它页面会误以为播放器仍在拦截方向键。
-    androidx.compose.runtime.DisposableEffect(gateScope) {
-        onDispose { PlayerTvFocusGate.reset() }
+    androidx.compose.runtime.DisposableEffect(gateScope, actions) {
+        // 遥控器在菜单里还在选择时, 任意按键都要重置自动隐藏计时。
+        PlayerTvFocusGate.onRemoteInteraction = { actions.keepControlsAlive() }
+        onDispose {
+            PlayerTvFocusGate.onRemoteInteraction = {}
+            PlayerTvFocusGate.reset()
+        }
     }
     BoxWithConstraints(
         Modifier

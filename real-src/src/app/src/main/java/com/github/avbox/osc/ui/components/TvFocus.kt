@@ -81,6 +81,10 @@ object PlayerTvFocusGate {
         activeFlag = false
         ownerScope = 0
     }
+
+    /** 播放器菜单可见时的任意遥控按键回调, 用于重置控件自动隐藏计时。 */
+    @Volatile
+    var onRemoteInteraction: () -> Unit = {}
 }
 
 object TvFocusController {
@@ -266,6 +270,14 @@ object TvFocusController {
     /** 把焦点落到入口(导航栏第一项)。 */
     fun focusDefault(): Boolean {
         val id = defaultId() ?: return false
+        setFocused(id)
+        return true
+    }
+
+    /** 按节点 id 聚焦(用于弹窗打开后直接选中当前集数/首个菜单项)。 */
+    fun focusById(id: String): Boolean {
+        val node = nodes[id] ?: return false
+        if (!isUsable(node)) return false
         setFocused(id)
         return true
     }

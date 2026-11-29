@@ -27,6 +27,9 @@ object PlayerMenuConfig {
 
     private const val KEY = "player_menu_order"
 
+    /** 底部菜单第一项的固定节点 id, 按下方向键唤出菜单时直接聚焦它。 */
+    const val FIRST_ITEM_ID = "player_menu_first"
+
     private val defaultOrder = listOf(
         PREV,
         NEXT,
