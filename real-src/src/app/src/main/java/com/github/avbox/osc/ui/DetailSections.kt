@@ -125,6 +125,8 @@ internal fun DetailItemCard(
         modifier = modifier
             .height(DetailItemHeight)
             .defaultMinSize(minWidth = DetailItemMinWidth)
+            // 焦点框画在 clip 之外且最上层, 当前选中项也能看到焦点框(线路第一个就是这样)。
+            .tvFocusable(onClick = onClick, shape = shape)
             .detailGlass(shape)
             .then(
                 if (selected) {
@@ -133,7 +135,6 @@ internal fun DetailItemCard(
                     Modifier
                 },
             )
-            .tvFocusable(onClick = onClick, shape = shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.Center,

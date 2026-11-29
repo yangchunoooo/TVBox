@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
@@ -160,7 +162,9 @@ internal fun EpisodeRow(
                         name = ep.name ?: (index + 1).toString(),
                         selected = index == playIndex,
                         onClick = { vm.onEpisodeClick(index) },
-                        modifier = Modifier.fillParentMaxWidth(),
+                        modifier = Modifier
+                            .widthIn(min = 96.dp)
+                            .heightIn(min = 52.dp),
                     )
                 }
             }
@@ -269,6 +273,9 @@ private fun EpisodeNameCard(
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
+            // 焦点框放在最外层(在 detailGlass 的 clip 之外绘制), 才不会被圆角裁剪掉;
+            // 选中描边在它内层, 所以当前选中项也能看到焦点框。
+            .tvFocusable(onClick = onClick, shape = shape)
             .detailGlass(shape)
             .then(
                 if (selected) {
@@ -277,7 +284,6 @@ private fun EpisodeNameCard(
                     Modifier
                 },
             )
-            .tvFocusable(onClick = onClick, shape = shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
