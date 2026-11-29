@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -153,31 +154,31 @@ private fun TvFilePickerScreen(onPick: (File) -> Unit, onCancel: () -> Unit) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+        // 自定义焦点引擎只识别已组合的控件: LazyColumn 只组合可视区域,
+        // 焦点走到最后一行时会找不到下一行而卡住。这里改用整列组合 + 自动滚动。
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val parent = current.parentFile
             if (parent != null && parent.canRead()) {
-                item("parent") {
-                    PickerRow("..  上一级") { load(parent) }
-                }
+                PickerRow("..  上一级") { load(parent) }
             }
-            items(entries, key = { it.absolutePath }) { file ->
+            entries.forEach { file ->
                 val isDir = file.isDirectory
                 PickerRow(if (isDir) file.name + "/" else file.name) {
                     if (isDir) load(file) else onPick(file)
                 }
             }
             message?.let { text ->
-                item("message") {
-                    Text(
-                        text = text,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(8.dp),
-                    )
-                }
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(8.dp),
+                )
             }
         }
     }
