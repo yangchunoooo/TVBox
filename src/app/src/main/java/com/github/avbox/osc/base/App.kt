@@ -17,6 +17,7 @@ import com.github.avbox.osc.server.ControlManager
 import com.github.avbox.osc.util.AppContextHolder
 import com.github.avbox.osc.util.ActivityStack
 import com.github.avbox.osc.util.EpgUtil
+import com.github.avbox.osc.util.GoProxyLauncher
 import com.github.avbox.osc.util.KVKeys
 import com.github.avbox.osc.util.KV
 import com.github.avbox.osc.util.AppLog
@@ -61,6 +62,8 @@ class App : Application() {
         bootMark("epgUtil")
         Probe.trace("boot:controlManager") { ControlManager.init(this) }
         bootMark("controlManager")
+        Probe.trace("boot:goProxy") { GoProxyLauncher.ensureStarted(this) }
+        bootMark("goProxy")
         Probe.trace("boot:appDataManager") { AppDataManager.init() }
         bootMark("appDataManager")
         Probe.trace("boot:autoSize") {

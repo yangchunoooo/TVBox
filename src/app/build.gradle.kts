@@ -27,6 +27,9 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            // libpvideo.so 是随 APK 分发的 Go 代理可执行文件(非共享库), 不能交给 AGP 做 strip,
+            // 否则会破坏 Go 二进制。见 GoProxyLauncher。
+            keepDebugSymbols += "**/libpvideo.so"
         }
         resources {
             excludes += setOf("META-INF/DEPENDENCIES", "META-INF/beans.xml")
