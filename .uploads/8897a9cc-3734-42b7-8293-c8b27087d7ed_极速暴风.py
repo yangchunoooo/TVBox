@@ -4378,14 +4378,14 @@ class Spider(Spider):
         return result
 
     def _parse_list(self, url):
-        """解析列表页，返回视频列表"""
+        """解析列表页，返回视频列表（兼容新旧站点）"""
         try:
             resp = self.fetch(url, headers=self.headers)
             text = self._get_text(resp)
             videos = []
             seen = set()
 
-            # 找到内容区域（All 4K Movies 或 <main> 之后）
+            # 找到内容区域
             start = text.find('All 4K Movies')
             if start == -1:
                 start = text.find('<main')
@@ -4393,39 +4393,78 @@ class Spider(Spider):
                 start = 0
             section = text[start:]
 
-            # 匹配所有 uploadfile 图片
-            img_pattern = r'<img[^>]*src="([^"]*uploadfile[^"]*)"[^>]*alt="([^"]*)"[^>]*>'
-            pos = 0
-            while True:
-                img_match = re.search(img_pattern, section[pos:])
+            # ========== 新站点优先：按卡片容器提取 ==========
+            # 新站点每张卡片结构：
+            # <a href="https://pomo.mom/数字" class="...block...">
+            #   <img src="douyinpic.com/...">   (或 uploadfile...)
+            #   <span class="...title...">片名</span>
+            # </a>
+            card_pat = re.compile(
+                r'<a\s+href="(https?://pomo\.mom/(\d+)(?:\.html)?)"'
+                r'[^>]*class="[^"]*block[^"]*"[^>]*>(.*?)</a>',
+                re.DOTALL
+            )
+            for m in card_pat.finditer(section):
+                link, vid, inner = m.group(1), m.group(2), m.group(3)
+                if vid in seen:
+                    continue
+                seen.add(vid)
+
+                # 从卡片内找第一张图片（任何 CDN 都行）
+                img_match = re.search(r'<img[^>]*src="([^"]+)"[^>]*(?:alt="([^"]*)")?[^>]*>', inner)
                 if not img_match:
-                    break
-
+                    continue
                 img_src = img_match.group(1)
-                img_alt = img_match.group(2)
-                img_start = pos + img_match.start()
-                img_end = pos + img_match.end()
+                img_alt = (img_match.group(2) or '').strip()
 
-                # 向前找最近的 <a href="https://pomo.mom/数字">
-                before = section[max(0, img_start - 2000):img_start]
-                a_match = None
-                for m in re.finditer(r'<a\s+href="https://pomo\.mom/(\d+)(?:\.html)?"', before):
-                    a_match = m
+                # 从卡片内找片名（优先 title/text 类名的 span/div）
+                title = ''
+                for tpat in [
+                    r'class="[^"]*(?:title|vod-title|name|vod-name|text-gray|text-[a-z]+-\d+)[^"]*"[^>]*>\s*([^<]{2,60})\s*</',
+                    r'>([^<]{2,60})</h[1-6]>',
+                    r'>([^<]{2,60})</span>',
+                ]:
+                    tm = re.search(tpat, inner)
+                    if tm and tm.group(1).strip() and tm.group(1).strip() != 'Pomo':
+                        title = tm.group(1).strip()
+                        break
 
-                if a_match:
-                    vid = a_match.group(1)
-                    if vid not in seen:
-                        seen.add(vid)
-                        videos.append({
-                            'vod_id': vid,
-                            'vod_name': img_alt,
-                            'vod_pic': img_src,
-                            'vod_remarks': ''
-                        })
+                # 兜底：用 img alt
+                if not title and img_alt and img_alt != 'Pomo':
+                    title = img_alt
 
-                pos = img_end
+                if not title:
+                    title = f'影片{vid}'
 
-            # 【修复5】读站点分页链接里的最大页码，交给上层当真实 pagecount
+                videos.append({
+                    'vod_id': vid,
+                    'vod_name': title,
+                    'vod_pic': img_src,
+                    'vod_remarks': ''
+                })
+
+            # ========== 兜底：旧 uploadfile 正则（老站点 / 可能的 banner 图）==========
+            if not videos:
+                img_pattern = r'<img[^>]*src="([^"]*uploadfile[^"]*)"[^>]*alt="([^"]*)"[^>]*>'
+                for m in re.finditer(img_pattern, section):
+                    img_src, img_alt = m.group(1), m.group(2)
+                    # 向前找最近的 a 链接
+                    before = section[max(0, m.start() - 2000):m.start()]
+                    a_match = None
+                    for am in re.finditer(r'<a\s+href="https://pomo\.mom/(\d+)(?:\.html)?"', before):
+                        a_match = am
+                    if a_match:
+                        vid = a_match.group(1)
+                        if vid not in seen:
+                            seen.add(vid)
+                            videos.append({
+                                'vod_id': vid,
+                                'vod_name': img_alt or f'影片{vid}',
+                                'vod_pic': img_src,
+                                'vod_remarks': ''
+                            })
+
+            # 读站点分页链接里的最大页码
             pages = [int(n) for n in re.findall(r'/page/(\d+)', text)]
             max_page = max(pages) if pages else 0
 
@@ -4677,6 +4716,7 @@ class Spider(Spider):
             # 2. 处理网盘链接（夸克网盘）
             # 【修复33】夸克已关闭：只有 ENABLE_QUARK=True 才往 play_map 里放，
             # 否则详情页根本不会出现夸克线路，playerContent 也就不会走到夸克分支。
+            pan_links = []  # 先初始化为空列表，否则 ENABLE_QUARK=False 时下面引用会 UnboundLocalError
             if self.ENABLE_QUARK:
                 pan_links = re.findall(r'data-url="(https://pan\.quark\.cn/s/[^"]+)"', unescaped)
                 if pan_links:
