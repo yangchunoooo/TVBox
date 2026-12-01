@@ -1742,20 +1742,29 @@ def play(play_id):
             print('影探4K：%s线路解析成功，跳过 %d 个失败源' % (kind, len(reasons)))
         return {'parse': 0, 'url': resolved, 'header': dict(PARSE_HEADERS)}
 
-    if kind == '4k' and is_media_url(original):
-        print('影探4K：4K 换链全败，回退原直链 → %s' % '; '.join(reasons[-3:]))
-        put_cache(original, original, 'fallback', pid=None, ttl=FALLBACK_TTL)
-        return {'parse': 0, 'url': original, 'header': dict(PARSE_HEADERS)}
-
-    if kind == 'web' and is_media_url(original):
-        put_cache(original, original, 'fallback', pid=None, ttl=FALLBACK_TTL)
-        return {'parse': 0, 'url': original, 'header': dict(PARSE_HEADERS)}
-
     summary = '; '.join(reasons[:8]) + (' ...共%d源' % len(reasons) if len(reasons) > 8 else '')
-    _escalate('play_%s' % kind, '全部解析源不可用（L1 已尝试 %d 次）' % _repair_state.get('count', 0), {
+    print('影探4K：%s线路全部解析源不可用 → %s' % (kind, summary))
+
+    # 解析源全挂时不要抛异常让壳子崩溃，给壳子一个 fallback 让它尝试自带解析器
+    if kind == 'stream':
+        # m3u8/mpd 直链壳子可以直接播
+        put_cache(original, original, 'fallback', pid=None, ttl=FALLBACK_TTL)
+        return {'parse': 0, 'url': original, 'header': dict(PARSE_HEADERS)}
+
+    # 4K 线路原始地址一般是 ym4kjx 这类中间站（站点本身 404），壳子不能直接播 → parse=1
+    # web 线路原始地址是腾讯/爱奇艺网页，壳子自带解析器可能能搞定 → parse=1
+    # 唯一例外：原始地址本身就是云盘直链（如联通云/huawei 云盘），可以直接播
+    # 判断：ym4kjx/hd4kjx 等 4K 中间站 is_media_url 但站点 404，不走这里
+    if kind == 'web' and is_media_url(original) and not is_4k_source(original):
+        # 罕见情况：web 线路原始地址碰巧是 mp4/m3u8 直链且不是 4K 中间站
+        put_cache(original, original, 'fallback', pid=None, ttl=FALLBACK_TTL)
+        return {'parse': 0, 'url': original, 'header': dict(PARSE_HEADERS)}
+
+    # 其余全部走 parse=1：让壳子自带解析器尝试
+    _escalate('play_%s' % kind, '全部解析源不可用，降级壳子自带解析（L1 已尝试 %d 次）' % _repair_state.get('count', 0), {
         'raw': original[:300], 'reasons': reasons[:10], 'repairs': _repair_state.get('count', 0)},
         raw=original, kind=kind)
-    raise Exception('影探4K：%s线路全部解析源不可用 → %s' % (kind, summary))
+    return {'parse': 1, 'url': original, 'header': dict(PARSE_HEADERS)}
 
 
 def health_report():
