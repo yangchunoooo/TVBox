@@ -4784,13 +4784,22 @@ class Spider(Spider):
             # 放在「提示·未登录」判断之前：有在线线路时不需要任何登录提示。
             if getattr(self, 'ENABLE_ONLINE_M3U8', True):
                 try:
-                    _online = self._online_search(title)
+                    # 清理 title：去掉括号年份、别名等冗余后缀，让采集站搜索更准
+                    # 例如 "欢迎来龙餐馆 (2026)" → "欢迎来龙餐馆"
+                    _search_title = re.sub(
+                        r'\s*[（(]\s*\d{4}\s*[）)]\s*|\s*\[[^\]]*\]',
+                        '', str(title or '')).strip()
+                    _online = self._online_search(_search_title or title)
                     for _site, _items in (_online or {}).items():
                         if not isinstance(_items, list) or not _items:
                             continue
                         _it = None
-                        for _c in _items:                    # 优先片名完全一致的条目
-                            if str(_c.get('name') or '').strip() == title:
+                        for _c in _items:
+                            _n = str(_c.get('name') or '').strip()
+                            if not _n:
+                                continue
+                            # 匹配：精确相等 or 包含关系（采集站 title 可能短/长）
+                            if _n == _search_title or _search_title in _n or _n in _search_title:
                                 _it = _c
                                 break
                         if _it is None:
@@ -4887,20 +4896,90 @@ class Spider(Spider):
             return {'list': []}
 
     def _online_search(self, title):
-        """【修复32】调网站播放器同款聚合接口：按片名搜全网采集站的现成 m3u8
-        （网页上「点播放就出画面」用的就是这条链路）。返回 {站点名: [条目]}，失败 {}。"""
-        try:
-            api = '%s/content/plugins/plyr_player/api.php?type=auto_search&wd=%s' % (
-                self.host, quote(str(title or '').strip()))
-            resp = self.fetch(api, headers=self.headers)
-            js = json.loads(resp.text)
-            if int(js.get('code') or 0) != 200 or not isinstance(js.get('data'), dict):
-                return {}
-            return js['data']
-        except Exception as e:
-            if self.QUARK_DEBUG:
-                print('[在线] auto_search 失败: %s' % e)
+        """调聚合接口 + 备用采集站：按片名搜全网现成 m3u8。
+        pomo.mom 的 auto_search 偶尔会慢到 4 秒才出结果，fetch 默认 timeout
+        不够会超时；这里显式用 10 秒超时，再加一个备用采集站兜底。
+        返回 {站点名: [条目]}，失败 {}。"""
+        title = str(title or '').strip()
+        if not title:
             return {}
+
+        # ========== 主路径：pomo.mom auto_search（fetch 超时放到 10s）==========
+        for attempt in range(2):
+            try:
+                api = '%s/content/plugins/plyr_player/api.php?type=auto_search&wd=%s' % (
+                    self.host, quote(title))
+                resp = self.fetch(api, headers=self.headers, timeout=10)
+                text = self._get_text(resp)
+                if not text or len(text) < 10:
+                    continue
+                js = json.loads(text)
+                if int(js.get('code') or 0) == 200 and isinstance(js.get('data'), dict):
+                    return js['data']
+            except Exception as e:
+                if attempt == 0:
+                    print('[在线] auto_search 重试: %s' % str(e)[:60])
+                continue
+
+        # ========== 备用路径：直接请求 pomo 播放器页面（从 HTML 里刮出 play_url）==========
+        # pomo 播放器页面 <script> 里通常嵌了站点列表的 JSON
+        try:
+            # 先按 title 在 pomo 站搜详情页 id
+            keyword_url = '%s/?keyword=%s' % (self.host, quote(title))
+            kw_resp = self.fetch(keyword_url, headers=self.headers, timeout=10)
+            kw_text = self._get_text(kw_resp)
+            # 从搜索结果里抓第一个匹配 title 的 vod_id
+            vid_match = None
+            for card in re.finditer(
+                    r'<a\s+href="https?://pomo\.mom/(\d+)(?:\.html)?"[^>]*class="[^"]*block[^"]*"',
+                    kw_text, re.DOTALL):
+                # 找卡片里的 title 文本是否匹配（宽松包含即可）
+                card_inner = kw_text[card.start():card.end() + 500]
+                title_in_card = re.search(
+                    r'class="[^"]*(?:title|vod-title|text-gray)[^"]*"[^>]*>\s*([^<]{2,60})\s*</',
+                    card_inner)
+                if title_in_card and title in title_in_card.group(1):
+                    vid_match = card.group(1)
+                    break
+            if not vid_match:
+                # 宽松：只要找到第一个卡片就行
+                first_card = re.search(
+                    r'<a\s+href="https?://pomo\.mom/(\d+)(?:\.html)?"[^>]*class="[^"]*block[^"]*"',
+                    kw_text)
+                if first_card:
+                    vid_match = first_card.group(1)
+
+            if vid_match:
+                det_resp = self.fetch('%s/%s' % (self.host, vid_match),
+                                      headers=self.headers, timeout=10)
+                det_text = self._get_text(det_resp)
+                # pomo 详情页 <script> 里直接嵌了各站点的 play_url
+                # 搜形如："play_url":"HD中字$https://...$$$HD中字$https://..."
+                play_urls = re.findall(r'"play_url"\s*:\s*"([^"]+)"', det_text)
+                site_names = re.findall(r'"vod_play_from"\s*:\s*"([^"]+)"', det_text)
+                if not play_urls:
+                    # 另一种：搜 JS 里站点名+play_url
+                    blocks = re.findall(
+                        r'"name"\s*:\s*"([^"]+)"[^}]*?"play_url"\s*:\s*"([^"]+)"', det_text)
+                    if blocks:
+                        result = {}
+                        for name, pu in blocks[:6]:
+                            result[name] = [{'name': title, 'play_url': pu}]
+                        if result:
+                            return result
+                elif play_urls:
+                    # 只有 play_url 数组（无 site_name），用序号命名
+                    site_list = site_names if len(site_names) == len(play_urls) else [
+                        f'站点{i+1}' for i in range(len(play_urls))]
+                    result = {}
+                    for i, pu in enumerate(play_urls[:8]):
+                        result[site_list[i]] = [{'name': title, 'play_url': pu}]
+                    if result:
+                        return result
+        except Exception as e:
+            print('[在线] 备用解析失败: %s' % str(e)[:80])
+
+        return {}
 
     def searchContent(self, key, quick, pg="1"):
         try:
