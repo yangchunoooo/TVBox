@@ -1,0 +1,1459 @@
+=== invoke references to Init.a/b/c : 183 ===
+
+[Lcom/github/catvod/spider/AppDrama;->d()Lorg/json/JSONObject;]  idx=102
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-virtual v2, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+      -> move-result-object v2
+      -> const-string v3, "android_id"
+      -> invoke-static v2, v3, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver; Ljava/lang/String;)Ljava/lang/String;
+
+[Lcom/github/catvod/spider/Config;->init(Landroid/content/Context; Ljava/lang/String;)V]  idx=4
+   invoke-static  Lcom/github/catvod/spider/Init;->checkPermission()V
+      -> return-void 
+
+[Lcom/github/catvod/spider/Init;-><init>()V]  idx=5
+   iput-object  v0, v2, Lcom/github/catvod/spider/Init;->b Landroid/os/Handler;
+      -> const/4 v0, 5
+      -> invoke-static v0, Ljava/util/concurrent/Executors;->newFixedThreadPool(I)Ljava/util/concurrent/ExecutorService;
+      -> move-result-object v0
+      -> iput-object v0, v2, Lcom/github/catvod/spider/Init;->a Ljava/util/concurrent/ExecutorService;
+      -> return-void 
+
+[Lcom/github/catvod/spider/Init;-><init>()V]  idx=9
+   iput-object  v0, v2, Lcom/github/catvod/spider/Init;->a Ljava/util/concurrent/ExecutorService;
+      -> return-void 
+
+[Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;]  idx=2
+   iget-object  v0, v0, Lcom/github/catvod/spider/Init;->c Landroid/app/Application;
+      -> return-object v0
+
+[Lcom/github/catvod/spider/Init;->execute(Ljava/lang/Runnable;)V]  idx=2
+   iget-object  v0, v0, Lcom/github/catvod/spider/Init;->a Ljava/util/concurrent/ExecutorService;
+      -> invoke-interface v0, v1, Ljava/util/concurrent/Executor;->execute(Ljava/lang/Runnable;)V
+      -> return-void 
+
+[Lcom/github/catvod/spider/Init;->init(Landroid/content/Context;)V]  idx=0
+   invoke-static  v10, Lcom/github/catvod/spider/Init;->c(Landroid/content/Context;)Z
+      -> move-result v1
+      -> if-eqz v1, +009h
+      -> const-string v1, "签名DN命中黑名单，疑似二次打包"
+      -> invoke-static v1, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+      -> goto/16 +07fh
+
+[Lcom/github/catvod/spider/Init;->init(Landroid/content/Context;)V]  idx=10
+   iput-object  v2, v1, Lcom/github/catvod/spider/Init;->c Landroid/app/Application;
+      -> invoke-static Lcom/github/catvod/spider/Init;->saveConfig()V
+      -> invoke-static Lcom/github/catvod/spider/Init;->startFloatBall()V
+      -> const-string v1, "android.permission.INTERNET"
+      -> invoke-virtual v10, v1, Landroid/content/Context;->checkCallingOrSelfPermission(Ljava/lang/String;)I
+      -> move-result v1
+
+[Lcom/github/catvod/spider/Init;->init(Landroid/content/Context;)V]  idx=66
+   iput-object  v4, v1, Lcom/github/catvod/spider/Init;->c Landroid/app/Application;
+      -> const-string v1, "6ODi1b8xyfKfZpaErEEE9w=="
+      -> const-string v4, "1234123412341234"
+      -> const-string v5, "1234123412341234"
+      -> invoke-static v1, v4, v5, Lcom/github/catvod/spider/merge/m/a;->a(Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;)Ljava/lang/String;
+      -> move-result-object v6
+
+[Lcom/github/catvod/spider/Init;->post(Ljava/lang/Runnable;)V]  idx=2
+   iget-object  v0, v0, Lcom/github/catvod/spider/Init;->b Landroid/os/Handler;
+      -> invoke-virtual v0, v1, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+      -> return-void 
+
+[Lcom/github/catvod/spider/Init;->run(Ljava/lang/Runnable;)V]  idx=2
+   iget-object  v0, v0, Lcom/github/catvod/spider/Init;->b Landroid/os/Handler;
+      -> invoke-virtual v0, v1, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+      -> return-void 
+
+[Lcom/github/catvod/spider/Init;->run(Ljava/lang/Runnable; I)V]  idx=2
+   iget-object  v0, v0, Lcom/github/catvod/spider/Init;->b Landroid/os/Handler;
+      -> int-to-long v1, v4
+      -> invoke-virtual v0, v3, v1, v2, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable; J)Z
+      -> return-void 
+
+[Lcom/github/catvod/spider/Init;->startFloatBall()V]  idx=4
+   iget-object  v1, v1, Lcom/github/catvod/spider/Init;->c Landroid/app/Application;
+      -> invoke-virtual v0, v1, Lcom/github/catvod/spider/merge/Z/a;->b(Landroid/app/Application;)V
+      -> goto +1ah
+      -> move-exception v0
+      -> new-instance v1, Ljava/lang/StringBuilder;
+      -> invoke-direct v1, Ljava/lang/StringBuilder;-><init>()V
+
+[Lcom/github/catvod/spider/Market;->d(Ljava/lang/String;)V]  idx=29
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> const-string v1, "clipboard"
+      -> invoke-virtual v0, v1, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+      -> move-result-object v0
+      -> check-cast v0, Landroid/content/ClipboardManager;
+
+[Lcom/github/catvod/spider/Market;->init(Landroid/content/Context; Ljava/lang/String;)V]  idx=10
+   invoke-static  Lcom/github/catvod/spider/Init;->checkPermission()V
+      -> return-void 
+
+[Lcom/github/catvod/spider/PanQuark;->action(Ljava/lang/String;)Ljava/lang/String;]  idx=49
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-virtual v5, Landroid/app/Application;->getCacheDir()Ljava/io/File;
+      -> move-result-object v5
+      -> new-instance v6, Ljava/lang/StringBuilder;
+      -> invoke-direct v6, Ljava/lang/StringBuilder;-><init>()V
+
+[Lcom/github/catvod/spider/PanUC;->action(Ljava/lang/String;)Ljava/lang/String;]  idx=49
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-virtual v5, Landroid/app/Application;->getCacheDir()Ljava/io/File;
+      -> move-result-object v5
+      -> new-instance v6, Ljava/lang/StringBuilder;
+      -> invoke-direct v6, Ljava/lang/StringBuilder;-><init>()V
+
+[Lcom/github/catvod/spider/Wallpaper;->proxy(Ljava/util/Map;)[Ljava/lang/Object;]  idx=11
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> if-eqz v4, +012h
+      -> invoke-virtual v4, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+      -> move-result-object v4
+      -> const-string v5, "android.hardware.type.television"
+
+[Lcom/github/catvod/spider/merge/A/m;->j(Lcom/github/catvod/spider/merge/A/m; Lorg/json/JSONObject;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v1, 17
+
+[Lcom/github/catvod/spider/merge/A/m;->j(Lcom/github/catvod/spider/merge/A/m; Lorg/json/JSONObject;)V]  idx=17
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-direct v1, v2, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v2, "请使用UC浏览器扫描二维码"
+      -> invoke-virtual v1, v2, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> const/high16 v2, 1099956224
+
+[Lcom/github/catvod/spider/merge/A/m;->j(Lcom/github/catvod/spider/merge/A/m; Lorg/json/JSONObject;)V]  idx=44
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v3
+      -> invoke-direct v2, v3, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v3, Landroid/widget/ImageView$ScaleType;->FIT_CENTER Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v2, v3, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> const-string v3, "url"
+
+[Lcom/github/catvod/spider/merge/A/m;->j(Lcom/github/catvod/spider/merge/A/m; Lorg/json/JSONObject;)V]  idx=84
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-virtual v1, Landroid/app/Application;->getPackageManager()Landroid/content/pm/PackageManager;
+      -> move-result-object v1
+      -> const-string v2, "android.hardware.type.television"
+      -> invoke-virtual v1, v2, Landroid/content/pm/PackageManager;->hasSystemFeature(Ljava/lang/String;)Z
+
+[Lcom/github/catvod/spider/merge/A/t;->j(Lcom/github/catvod/spider/merge/A/t; Lorg/json/JSONObject;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v1, 17
+
+[Lcom/github/catvod/spider/merge/A/t;->j(Lcom/github/catvod/spider/merge/A/t; Lorg/json/JSONObject;)V]  idx=17
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-direct v1, v2, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v2, "请使用夸克浏览器扫描二维码"
+      -> invoke-virtual v1, v2, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> const/high16 v2, 1099956224
+
+[Lcom/github/catvod/spider/merge/A/t;->j(Lcom/github/catvod/spider/merge/A/t; Lorg/json/JSONObject;)V]  idx=44
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v3
+      -> invoke-direct v2, v3, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v3, Landroid/widget/ImageView$ScaleType;->FIT_CENTER Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v2, v3, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> const-string v3, "url"
+
+[Lcom/github/catvod/spider/merge/A/t;->j(Lcom/github/catvod/spider/merge/A/t; Lorg/json/JSONObject;)V]  idx=84
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-virtual v1, Landroid/app/Application;->getPackageManager()Landroid/content/pm/PackageManager;
+      -> move-result-object v1
+      -> const-string v2, "android.hardware.type.television"
+      -> invoke-virtual v1, v2, Landroid/content/pm/PackageManager;->hasSystemFeature(Ljava/lang/String;)Z
+
+[Lcom/github/catvod/spider/merge/C0/b/k;->run()V]  idx=4
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> const/4 v2, 1
+      -> invoke-static v1, v0, v2, Landroid/widget/Toast;->makeText(Landroid/content/Context; Ljava/lang/CharSequence; I)Landroid/widget/Toast;
+      -> move-result-object v0
+      -> invoke-virtual v0, Landroid/widget/Toast;->show()V
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->I()Z]  idx=137
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> invoke-virtual v0, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+      -> move-result-object v0
+      -> const-string v3, "android.hardware.camera.any"
+      -> invoke-virtual v0, v3, Landroid/content/pm/PackageManager;->hasSystemFeature(Ljava/lang/String;)Z
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->I()Z]  idx=144
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v3
+      -> invoke-virtual v3, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+      -> move-result-object v3
+      -> const-string v4, "android.hardware.telephony"
+      -> invoke-virtual v3, v4, Landroid/content/pm/PackageManager;->hasSystemFeature(Ljava/lang/String;)Z
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->I()Z]  idx=151
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-virtual v4, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+      -> move-result-object v4
+      -> const-string v5, "android.hardware.bluetooth"
+      -> invoke-virtual v4, v5, Landroid/content/pm/PackageManager;->hasSystemFeature(Ljava/lang/String;)Z
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->b(Lcom/github/catvod/spider/merge/C0/b/p; Lcom/github/catvod/spider/merge/C0/d/c;)V]  idx=2
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->b(Lcom/github/catvod/spider/merge/C0/b/p; Lcom/github/catvod/spider/merge/C0/d/c;)V]  idx=15
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-direct v1, v2, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v2, "阿里云盘扫码登录"
+      -> invoke-virtual v1, v2, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->b(Lcom/github/catvod/spider/merge/C0/b/p; Lcom/github/catvod/spider/merge/C0/d/c;)V]  idx=42
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v3, v4, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v4, Landroid/widget/ImageView$ScaleType;->CENTER_CROP Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v3, v4, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> invoke-virtual v7, Lcom/github/catvod/spider/merge/C0/d/c;->a()Ljava/lang/String;
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->b(Lcom/github/catvod/spider/merge/C0/b/p; Lcom/github/catvod/spider/merge/C0/d/c;)V]  idx=53
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
+      -> const/16 v5, 17
+      -> iput v5, v2, Landroid/widget/FrameLayout$LayoutParams;->gravity I
+      -> invoke-virtual v4, v3, v2, Landroid/view/ViewGroup;->addView(Landroid/view/View; Landroid/view/ViewGroup$LayoutParams;)V
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->h(Lcom/github/catvod/spider/merge/C0/b/p;)V]  idx=19
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-direct v1, v2, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
+      -> new-instance v2, Landroid/widget/EditText;
+      -> invoke-static Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v3
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->h(Lcom/github/catvod/spider/merge/C0/b/p;)V]  idx=23
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v3
+      -> invoke-direct v2, v3, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> invoke-virtual v1, v2, v0, Landroid/view/ViewGroup;->addView(Landroid/view/View; Landroid/view/ViewGroup$LayoutParams;)V
+      -> new-instance v0, Landroid/app/AlertDialog$Builder;
+      -> invoke-static Lcom/github/catvod/spider/Init;->getActivity()Landroid/app/Activity;
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->s()Ljava/io/File;]  idx=0
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> invoke-virtual v0, Landroid/content/Context;->getCacheDir()Ljava/io/File;
+      -> move-result-object v0
+      -> new-instance v1, Ljava/io/File;
+      -> const-string v2, "aliyundrive_oauth"
+
+[Lcom/github/catvod/spider/merge/C0/b/p;->x()Ljava/io/File;]  idx=0
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> invoke-virtual v0, Landroid/content/Context;->getCacheDir()Ljava/io/File;
+      -> move-result-object v0
+      -> new-instance v1, Ljava/io/File;
+      -> const-string v2, "aliyundrive_user"
+
+[Lcom/github/catvod/spider/merge/C0/j/o;->a(I)I]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-virtual v1, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+      -> move-result-object v1
+      -> invoke-virtual v1, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+      -> move-result-object v1
+
+[Lcom/github/catvod/spider/merge/FM/A/l;->f(Ljava/io/File;)V]  idx=13
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> new-instance v3, Ljava/lang/StringBuilder;
+      -> invoke-direct v3, Ljava/lang/StringBuilder;-><init>()V
+      -> invoke-static Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+
+[Lcom/github/catvod/spider/merge/FM/A/l;->f(Ljava/io/File;)V]  idx=17
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-virtual v4, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+      -> move-result-object v4
+      -> invoke-virtual v3, v4, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      -> const-string v4, ".provider"
+
+[Lcom/github/catvod/spider/merge/FM/A/l;->f(Ljava/io/File;)V]  idx=37
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v6
+      -> invoke-virtual v6, v0, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+      -> return-void 
+
+[Lcom/github/catvod/spider/merge/FM/b/C;-><init>()V]  idx=3
+   invoke-static  Lcom/github/catvod/spider/Init;->checkPermission()V
+      -> const-string v0, "Pan123 Init"
+      -> invoke-static v0, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+      -> return-void 
+
+[Lcom/github/catvod/spider/merge/FM/b/C;->s()V]  idx=23
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v10
+      -> invoke-static v10, Lcom/github/catvod/spider/merge/FM/o/z;->e(Landroid/content/Context;)Ljava/lang/String;
+      -> move-result-object v10
+      -> const/4 v12, 1
+      -> const-string v7, "http://%s:9978/proxy?do=pushinfo"
+
+[Lcom/github/catvod/spider/merge/FM/b/J;-><init>()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->checkPermission()V
+      -> new-instance v0, Ljava/util/ArrayList;
+      -> invoke-direct v0, Ljava/util/ArrayList;-><init>()V
+      -> new-instance v0, Ljava/util/HashMap;
+      -> invoke-direct v0, Ljava/util/HashMap;-><init>()V
+      -> iput-object v0, v6, Lcom/github/catvod/spider/merge/FM/b/J;->f Ljava/util/HashMap;
+
+[Lcom/github/catvod/spider/merge/FM/b/J;->a(Lcom/github/catvod/spider/merge/FM/b/J; Lorg/json/JSONObject;)V]  idx=9
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v5, Landroid/widget/ImageView$ScaleType;->CENTER_CROP Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v4, v5, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> const/4 v8, 0
+
+[Lcom/github/catvod/spider/merge/FM/b/J;->a(Lcom/github/catvod/spider/merge/FM/b/J; Lorg/json/JSONObject;)V]  idx=23
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v6
+      -> invoke-direct v2, v6, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
+      -> const/16 v6, 17
+      -> iput v6, v3, Landroid/widget/FrameLayout$LayoutParams;->gravity I
+      -> invoke-virtual v2, v4, v3, Landroid/view/ViewGroup;->addView(Landroid/view/View; Landroid/view/ViewGroup$LayoutParams;)V
+
+[Lcom/github/catvod/spider/merge/FM/b/J;->L()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> const-string v2, "还未登录夸克账号,请前往【配置中心】登录"
+      -> const/4 v3, 1
+      -> invoke-static v1, v2, v3, Landroid/widget/Toast;->makeText(Landroid/content/Context; Ljava/lang/CharSequence; I)Landroid/widget/Toast;
+      -> move-result-object v1
+
+[Lcom/github/catvod/spider/merge/FM/b/Q;-><init>()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->checkPermission()V
+      -> new-instance v0, Ljava/util/ArrayList;
+      -> invoke-direct v0, Ljava/util/ArrayList;-><init>()V
+      -> new-instance v0, Ljava/util/HashMap;
+      -> invoke-direct v0, Ljava/util/HashMap;-><init>()V
+      -> iput-object v0, v6, Lcom/github/catvod/spider/merge/FM/b/Q;->f Ljava/util/HashMap;
+
+[Lcom/github/catvod/spider/merge/FM/b/Q;->b(Lcom/github/catvod/spider/merge/FM/b/Q; Lorg/json/JSONObject;)V]  idx=9
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v5, Landroid/widget/ImageView$ScaleType;->CENTER_CROP Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v4, v5, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> const/4 v8, 0
+
+[Lcom/github/catvod/spider/merge/FM/b/Q;->b(Lcom/github/catvod/spider/merge/FM/b/Q; Lorg/json/JSONObject;)V]  idx=22
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v6
+      -> invoke-direct v2, v6, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
+      -> const/16 v6, 17
+      -> iput v6, v3, Landroid/widget/FrameLayout$LayoutParams;->gravity I
+      -> invoke-virtual v2, v4, v3, Landroid/view/ViewGroup;->addView(Landroid/view/View; Landroid/view/ViewGroup$LayoutParams;)V
+
+[Lcom/github/catvod/spider/merge/FM/b/Q;->K()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> const-string v2, "还未登录UC账号,请前往【配置中心】登录"
+      -> const/4 v3, 1
+      -> invoke-static v1, v2, v3, Landroid/widget/Toast;->makeText(Landroid/content/Context; Ljava/lang/CharSequence; I)Landroid/widget/Toast;
+      -> move-result-object v1
+
+[Lcom/github/catvod/spider/merge/FM/b/u;-><init>()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->checkPermission()V
+      -> new-instance v0, Ljava/util/concurrent/locks/ReentrantLock;
+      -> invoke-direct v0, Ljava/util/concurrent/locks/ReentrantLock;-><init>()V
+      -> iput-object v0, v3, Lcom/github/catvod/spider/merge/FM/b/u;->e Ljava/util/concurrent/locks/ReentrantLock;
+      -> new-instance v0, Ljava/util/ArrayList;
+      -> invoke-direct v0, Ljava/util/ArrayList;-><init>()V
+
+[Lcom/github/catvod/spider/merge/FM/b/u;->N(Lcom/github/catvod/spider/merge/FM/d/d;)V]  idx=7
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v3, v4, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v4, Landroid/widget/ImageView$ScaleType;->CENTER_CROP Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v3, v4, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> invoke-virtual/range v20, Lcom/github/catvod/spider/merge/FM/d/d;->a()Ljava/lang/String;
+
+[Lcom/github/catvod/spider/merge/FM/b/u;->N(Lcom/github/catvod/spider/merge/FM/d/d;)V]  idx=18
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v1, v4, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
+      -> const/16 v4, 17
+      -> iput v4, v2, Landroid/widget/FrameLayout$LayoutParams;->gravity I
+      -> invoke-virtual v1, v3, v2, Landroid/view/ViewGroup;->addView(Landroid/view/View; Landroid/view/ViewGroup$LayoutParams;)V
+
+[Lcom/github/catvod/spider/merge/FM/b/u;->k(Lcom/github/catvod/spider/merge/FM/b/u;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> const-string v2, "还未登录阿里云盘账号,请前往【配置中心】登录"
+      -> const/4 v3, 1
+      -> invoke-static v1, v2, v3, Landroid/widget/Toast;->makeText(Landroid/content/Context; Ljava/lang/CharSequence; I)Landroid/widget/Toast;
+      -> move-result-object v1
+
+[Lcom/github/catvod/spider/merge/FM/b/u;->K()V]  idx=0
+   invoke-static  Lcom/github/catvod/spider/Init;->checkPermission()V
+      -> invoke-direct v0, Lcom/github/catvod/spider/merge/FM/b/u;->I()Z
+      -> return-void 
+
+[Lcom/github/catvod/spider/merge/FM/n/h;->run()V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->checkPermission()V
+      -> invoke-virtual v0, Lcom/github/catvod/spider/merge/FM/b/J;->j()V
+      -> goto +5h
+      -> move-exception v0
+      -> invoke-virtual v0, Ljava/lang/Throwable;->printStackTrace()V
+      -> return-void 
+
+[Lcom/github/catvod/spider/merge/FM/n/j;->run()V]  idx=6
+   invoke-static  Lcom/github/catvod/spider/Init;->checkPermission()V
+      -> invoke-virtual v0, Lcom/github/catvod/spider/merge/FM/b/Q;->l()V
+      -> goto +5h
+      -> move-exception v0
+      -> invoke-virtual v0, Ljava/lang/Throwable;->printStackTrace()V
+      -> return-void 
+
+[Lcom/github/catvod/spider/merge/FM/n/j;->run()V]  idx=22
+   invoke-static  Lcom/github/catvod/spider/Init;->a()V
+      -> return-void 
+      -> nop 
+      -> packed-switch-payload 0 1 2
+
+[Lcom/github/catvod/spider/merge/FM/o/j;->a(Ljava/lang/String;)V]  idx=8
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> const/4 v2, 1
+      -> invoke-static v1, v3, v2, Landroid/widget/Toast;->makeText(Landroid/content/Context; Ljava/lang/CharSequence; I)Landroid/widget/Toast;
+      -> move-result-object v3
+      -> iput-object v3, v0, Lcom/github/catvod/spider/merge/FM/o/j;->a Landroid/widget/Toast;
+
+[Lcom/github/catvod/spider/merge/FM/o/m;->a(I)I]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> invoke-virtual v0, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+      -> move-result-object v0
+      -> invoke-virtual v0, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+      -> move-result-object v0
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->t(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->t(Ljava/util/Map;)V]  idx=17
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v1, v4, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "flag"
+      -> invoke-interface v8, v4, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+      -> move-result-object v4
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->t(Ljava/util/Map;)V]  idx=36
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-direct v1, v2, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v2, Landroid/widget/ImageView$ScaleType;->CENTER_CROP Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v1, v2, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> invoke-static Lcom/github/catvod/spider/merge/FM/b/x;->e()Lcom/github/catvod/spider/merge/FM/b/x;
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->u(Ljava/util/Map;)V]  idx=78
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v14
+      -> invoke-direct v3, v14, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> invoke-virtual v3, v7, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v14, 17
+      -> invoke-virtual v3, v14, Landroid/widget/LinearLayout;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->u(Ljava/util/Map;)V]  idx=94
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v7
+      -> invoke-direct v10, v7, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> invoke-virtual v10, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v10, v14, Landroid/widget/TextView;->setGravity(I)V
+      -> const/high16 v5, -16777216
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->u(Ljava/util/Map;)V]  idx=106
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v9
+      -> invoke-direct v7, v9, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v9, Landroid/widget/ImageView$ScaleType;->CENTER_CROP Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v7, v9, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> const/16 v9, 240
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->u(Ljava/util/Map;)V]  idx=133
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v10
+      -> invoke-direct v9, v10, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> const-string v8, "ali"
+      -> invoke-virtual v8, v4, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+      -> move-result v8
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->u(Ljava/util/Map;)V]  idx=171
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v8
+      -> invoke-direct v5, v8, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> const-string v8, "请将已有UC网盘机器码粘贴到此处..."
+      -> invoke-virtual v5, v8, Landroid/widget/TextView;->setHint(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v3, v5, v7, Landroid/view/ViewGroup;->addView(Landroid/view/View; Landroid/view/ViewGroup$LayoutParams;)V
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->v(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> new-instance v1, Landroid/widget/EditText;
+      -> invoke-static Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->v(Ljava/util/Map;)V]  idx=5
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-direct v1, v2, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> const-string v2, "model"
+      -> invoke-interface v13, v2, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+      -> move-result-object v2
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->v(Ljava/util/Map;)V]  idx=13
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v5, 1
+      -> invoke-virtual v4, v5, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v6, 17
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->v(Ljava/util/Map;)V]  idx=29
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v10
+      -> invoke-direct v9, v10, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v10, "flag"
+      -> invoke-interface v13, v10, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+      -> move-result-object v10
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->v(Ljava/util/Map;)V]  idx=67
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v8
+      -> invoke-direct v6, v8, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v8, Landroid/widget/ImageView$ScaleType;->CENTER_CROP Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v6, v8, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> const/16 v8, 240
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->w(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> new-instance v1, Landroid/widget/EditText;
+      -> invoke-static Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->w(Ljava/util/Map;)V]  idx=5
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-direct v1, v2, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> const-string v2, "model"
+      -> invoke-interface v12, v2, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+      -> move-result-object v2
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->w(Ljava/util/Map;)V]  idx=13
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v5, 1
+      -> invoke-virtual v4, v5, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v6, 17
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->w(Ljava/util/Map;)V]  idx=29
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v9
+      -> invoke-direct v5, v9, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v9, "flag"
+      -> invoke-interface v12, v9, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+      -> move-result-object v9
+
+[Lcom/github/catvod/spider/merge/FM/o/y;->w(Ljava/util/Map;)V]  idx=67
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v7
+      -> invoke-direct v6, v7, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v7, Landroid/widget/ImageView$ScaleType;->CENTER_CROP Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v6, v7, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> const/16 v7, 240
+
+[Lcom/github/catvod/spider/merge/FM/o/z;->b(Ljava/lang/String;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-virtual v1, Landroid/content/Context;->getFilesDir()Ljava/io/File;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, v2, Ljava/io/File;-><init>(Ljava/io/File; Ljava/lang/String;)V
+      -> invoke-virtual v0, Ljava/io/File;->exists()Z
+
+[Lcom/github/catvod/spider/merge/FM/o/z;->s(Ljava/lang/String; Ljava/lang/String;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-virtual v1, Landroid/content/Context;->getFilesDir()Ljava/io/File;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, v2, Ljava/io/File;-><init>(Ljava/io/File; Ljava/lang/String;)V
+      -> invoke-static v0, v3, Lcom/github/catvod/spider/merge/FM/o/a;->m(Ljava/io/File; Ljava/lang/String;)Ljava/io/File;
+
+[Lcom/github/catvod/spider/merge/Z/i;->a()Landroid/content/SharedPreferences;]  idx=0
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> new-instance v1, Ljava/lang/StringBuilder;
+      -> invoke-direct v1, Ljava/lang/StringBuilder;-><init>()V
+      -> invoke-static Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+
+[Lcom/github/catvod/spider/merge/Z/i;->a()Landroid/content/SharedPreferences;]  idx=4
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-virtual v2, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+      -> move-result-object v2
+      -> invoke-virtual v1, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      -> const-string v2, "_preferences"
+
+[Lcom/github/catvod/spider/merge/b/g;->run()V]  idx=9
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> const/4 v2, 1
+      -> invoke-static v1, v0, v2, Landroid/widget/Toast;->makeText(Landroid/content/Context; Ljava/lang/CharSequence; I)Landroid/widget/Toast;
+      -> move-result-object v0
+      -> invoke-virtual v0, Landroid/widget/Toast;->show()V
+
+[Lcom/github/catvod/spider/merge/m/G$1;->onClick(Landroid/view/View;)V]  idx=12
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-virtual v1, v0, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+      -> invoke-static Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> const-string v1, "clipboard"
+
+[Lcom/github/catvod/spider/merge/m/G$1;->onClick(Landroid/view/View;)V]  idx=15
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> const-string v1, "clipboard"
+      -> invoke-virtual v0, v1, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+      -> move-result-object v1
+      -> check-cast v1, Landroid/content/ClipboardManager;
+
+[Lcom/github/catvod/spider/merge/m/G;-><init>()V]  idx=3
+   invoke-static  Lcom/github/catvod/spider/Init;->checkPermission()V
+      -> invoke-static Lcom/github/catvod/spider/merge/m/I;->f()Z
+      -> move-result v0
+      -> iput-boolean v0, v7, Lcom/github/catvod/spider/merge/m/G;->d Z
+      -> new-instance v0, Ljava/lang/StringBuilder;
+      -> invoke-direct v0, Ljava/lang/StringBuilder;-><init>()V
+
+[Lcom/github/catvod/spider/merge/m/G;-><init>()V]  idx=11
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> const-string v3, "wifi"
+      -> invoke-virtual v2, v3, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+      -> move-result-object v2
+      -> check-cast v2, Landroid/net/wifi/WifiManager;
+
+[Lcom/github/catvod/spider/merge/m/G;->addInputWithHint(Landroid/widget/LinearLayout; Ljava/lang/String;)Landroid/widget/EditText;]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v1, "ali"
+      -> invoke-virtual v1, v8, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+      -> move-result v1
+
+[Lcom/github/catvod/spider/merge/m/G;->addInputWithHint(Landroid/widget/LinearLayout; Ljava/lang/String;)Landroid/widget/EditText;]  idx=58
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v3
+      -> invoke-direct v0, v3, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> const v3, -3355444
+      -> invoke-virtual v0, v3, Landroid/widget/EditText;->setHintTextColor(I)V
+      -> invoke-virtual v0, v1, Landroid/widget/TextView;->setHint(Ljava/lang/CharSequence;)V
+
+[Lcom/github/catvod/spider/merge/m/G;->new123(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->new123(Ljava/util/Map;)V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "👤 123个人中心"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->new123(Ljava/util/Map;)V]  idx=38
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v10, v4, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "加载中..."
+      -> invoke-virtual v10, v4, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v10, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->new123(Ljava/util/Map;)V]  idx=62
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v8, v4, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "新用户注册"
+      -> invoke-virtual v8, v4, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+      -> const/4 v4, -1
+
+[Lcom/github/catvod/spider/merge/m/G;->new189(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->new189(Ljava/util/Map;)V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "👤 天翼个人中心"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->new189(Ljava/util/Map;)V]  idx=38
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v10, v4, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "加载中..."
+      -> invoke-virtual v10, v4, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v10, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->new189(Ljava/util/Map;)V]  idx=62
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v8, v4, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "新用户注册"
+      -> invoke-virtual v8, v4, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+      -> const/4 v4, -1
+
+[Lcom/github/catvod/spider/merge/m/G;->newaliyun(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->newaliyun(Ljava/util/Map;)V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "👤 阿里个人中心"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newaliyun(Ljava/util/Map;)V]  idx=38
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v10, v4, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "加载中..."
+      -> invoke-virtual v10, v4, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v10, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newaliyun(Ljava/util/Map;)V]  idx=62
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v8, v4, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "新用户注册"
+      -> invoke-virtual v8, v4, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+      -> const/4 v4, -1
+
+[Lcom/github/catvod/spider/merge/m/G;->newbaidu(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->newbaidu(Ljava/util/Map;)V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "👤 百度个人中心"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newbaidu(Ljava/util/Map;)V]  idx=38
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v10, v4, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "加载中..."
+      -> invoke-virtual v10, v4, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v10, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newbaidu(Ljava/util/Map;)V]  idx=62
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v8, v4, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "新用户注册"
+      -> invoke-virtual v8, v4, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+      -> const/4 v4, -1
+
+[Lcom/github/catvod/spider/merge/m/G;->newbili(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->newbili(Ljava/util/Map;)V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "👤 哔哩哔哩个人中心"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newbili(Ljava/util/Map;)V]  idx=38
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v10, v4, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "加载中..."
+      -> invoke-virtual v10, v4, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v10, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newguangya(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->newguangya(Ljava/util/Map;)V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "👤 光鸭个人中心"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newguangya(Ljava/util/Map;)V]  idx=38
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v10, v4, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "加载中..."
+      -> invoke-virtual v10, v4, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v10, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newguangya(Ljava/util/Map;)V]  idx=62
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v8, v4, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "新用户注册"
+      -> invoke-virtual v8, v4, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+      -> const/4 v4, -1
+
+[Lcom/github/catvod/spider/merge/m/G;->newquark(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->newquark(Ljava/util/Map;)V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "👤 夸克个人中心"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newquark(Ljava/util/Map;)V]  idx=38
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v10, v4, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "加载中..."
+      -> invoke-virtual v10, v4, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v10, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newquark(Ljava/util/Map;)V]  idx=62
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v8, v4, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "新用户注册（送1T空间）"
+      -> invoke-virtual v8, v4, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+      -> const/4 v4, -1
+
+[Lcom/github/catvod/spider/merge/m/G;->newuc(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->newuc(Ljava/util/Map;)V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "👤 UC个人中心"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newuc(Ljava/util/Map;)V]  idx=38
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v10, v4, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "加载中..."
+      -> invoke-virtual v10, v4, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v10, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newuc(Ljava/util/Map;)V]  idx=62
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v8, v4, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "新用户注册（送1T空间）"
+      -> invoke-virtual v8, v4, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+      -> const/4 v4, -1
+
+[Lcom/github/catvod/spider/merge/m/G;->newxunlei(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->newxunlei(Ljava/util/Map;)V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "👤 迅雷个人中心"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newxunlei(Ljava/util/Map;)V]  idx=38
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v10, v4, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "加载中..."
+      -> invoke-virtual v10, v4, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v10, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->newxunlei(Ljava/util/Map;)V]  idx=62
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v4
+      -> invoke-direct v8, v4, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
+      -> const-string v4, "新用户注册（送1T空间）"
+      -> invoke-virtual v8, v4, Landroid/widget/Button;->setText(Ljava/lang/CharSequence;)V
+      -> const/4 v4, -1
+
+[Lcom/github/catvod/spider/merge/m/G;->proxyMode(Ljava/util/Map;)V]  idx=4
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> invoke-virtual v0, v11, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v1, 17
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->proxyMode(Ljava/util/Map;)V]  idx=18
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v14, v1, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v1, "多线程状态"
+      -> invoke-virtual v14, v1, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> const/16 v1, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->proxyMode(Ljava/util/Map;)V]  idx=41
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v7, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 0
+      -> invoke-virtual v7, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v1, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->proxyMode(Ljava/util/Map;)V]  idx=49
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v8, v1, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v1, "Go: 检测中..."
+      -> invoke-virtual v8, v1, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> const/16 v1, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->proxyMode(Ljava/util/Map;)V]  idx=75
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-direct v1, v2, Landroid/view/View;-><init>(Landroid/content/Context;)V
+      -> const v2, -3355444
+      -> invoke-virtual v1, v2, Landroid/view/View;->setBackgroundColor(I)V
+      -> new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
+
+[Lcom/github/catvod/spider/merge/m/G;->proxyMode(Ljava/util/Map;)V]  idx=88
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v10, v1, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v1, "Java: 检测中..."
+      -> invoke-virtual v10, v1, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> const/16 v1, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->restartApp()V]  idx=0
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> new-instance v1, Lcom/github/catvod/spider/merge/m/HH$1;
+      -> invoke-direct v1, v0, Lcom/github/catvod/spider/merge/m/HH$1;-><init>(Landroid/content/Context;)V
+      -> new-instance v2, Landroid/os/Handler;
+      -> invoke-static Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+
+[Lcom/github/catvod/spider/merge/m/G;->show123RegisterDialog()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->show123RegisterDialog()V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "✨扫码下载APP注册123云盘✨"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->show123RegisterDialog()V]  idx=34
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "https://www.123pan.com"
+      -> invoke-static v5, Lcom/github/catvod/spider/merge/m/m;->a(Ljava/lang/String;)Landroid/graphics/Bitmap;
+      -> move-result-object v5
+
+[Lcom/github/catvod/spider/merge/m/G;->show189RegisterDialog()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->show189RegisterDialog()V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "✨扫码下载APP注册天翼云盘✨"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->show189RegisterDialog()V]  idx=34
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "https://h5.cloud.189.cn"
+      -> invoke-static v5, Lcom/github/catvod/spider/merge/m/m;->a(Ljava/lang/String;)Landroid/graphics/Bitmap;
+      -> move-result-object v5
+
+[Lcom/github/catvod/spider/merge/m/G;->showAliyunRegisterDialog()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->showAliyunRegisterDialog()V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "✨扫码下载APP注册阿里云盘✨"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->showAliyunRegisterDialog()V]  idx=34
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "https://www.alipan.com"
+      -> invoke-static v5, Lcom/github/catvod/spider/merge/m/m;->a(Ljava/lang/String;)Landroid/graphics/Bitmap;
+      -> move-result-object v5
+
+[Lcom/github/catvod/spider/merge/m/G;->showAuthDialog(Ljava/util/Map; Ljava/lang/String; Ljava/lang/String; Z Z Z)V]  idx=20
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v9
+      -> invoke-direct v8, v9, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v9, 1
+      -> invoke-virtual v8, v9, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v9, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->showAuthDialog(Ljava/util/Map; Ljava/lang/String; Ljava/lang/String; Z Z Z)V]  idx=39
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v12
+      -> invoke-direct v11, v12, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> invoke-virtual v11, v3, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> const/high16 v12, 1099956224
+      -> invoke-virtual v11, v12, Landroid/widget/TextView;->setTextSize(F)V
+
+[Lcom/github/catvod/spider/merge/m/G;->showAuthDialog(Ljava/util/Map; Ljava/lang/String; Ljava/lang/String; Z Z Z)V]  idx=58
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v12
+      -> invoke-direct v11, v12, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v12, Landroid/widget/ImageView$ScaleType;->CENTER_CROP Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v11, v12, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> invoke-static v7, Lcom/github/catvod/spider/merge/m/m;->a(Ljava/lang/String;)Landroid/graphics/Bitmap;
+
+[Lcom/github/catvod/spider/merge/m/G;->showAuthDialog(Ljava/util/Map; Ljava/lang/String; Ljava/lang/String; Z Z Z)V]  idx=100
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v6
+      -> invoke-virtual v6, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+      -> move-result-object v6
+      -> const-string v8, "android.hardware.type.television"
+      -> invoke-virtual v6, v8, Landroid/content/pm/PackageManager;->hasSystemFeature(Ljava/lang/String;)Z
+
+[Lcom/github/catvod/spider/merge/m/G;->showAuthDialog(Ljava/util/Map; Ljava/lang/String; Ljava/lang/String; Z Z Z)V]  idx=156
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v8
+      -> invoke-virtual v8, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+      -> move-result-object v8
+      -> const-string v12, "android.hardware.type.television"
+      -> invoke-virtual v8, v12, Landroid/content/pm/PackageManager;->hasSystemFeature(Ljava/lang/String;)Z
+
+[Lcom/github/catvod/spider/merge/m/G;->showBaiduRegisterDialog()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->showBaiduRegisterDialog()V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "✨扫码下载APP注册百度网盘✨"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->showBaiduRegisterDialog()V]  idx=34
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "https://pan.baidu.com"
+      -> invoke-static v5, Lcom/github/catvod/spider/merge/m/m;->a(Ljava/lang/String;)Landroid/graphics/Bitmap;
+      -> move-result-object v5
+
+[Lcom/github/catvod/spider/merge/m/G;->showGuangyaRegisterDialog()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->showGuangyaRegisterDialog()V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "✨扫码下载APP注册光鸭云盘✨"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->showGuangyaRegisterDialog()V]  idx=34
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "https://app.guangyapan.com/pan"
+      -> invoke-static v5, Lcom/github/catvod/spider/merge/m/m;->a(Ljava/lang/String;)Landroid/graphics/Bitmap;
+      -> move-result-object v5
+
+[Lcom/github/catvod/spider/merge/m/G;->showQuarkRegisterDialog()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->showQuarkRegisterDialog()V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "✨扫码下载APP注册夸克网盘✨
+✨新用户注册赠送1T空间✨"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->showQuarkRegisterDialog()V]  idx=34
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "https://pan.quark.cn/s/24f565ff8b77"
+      -> invoke-static v5, Lcom/github/catvod/spider/merge/m/m;->a(Ljava/lang/String;)Landroid/graphics/Bitmap;
+      -> move-result-object v5
+
+[Lcom/github/catvod/spider/merge/m/G;->showUCRegisterDialog()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->showUCRegisterDialog()V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "✨扫码下载APP注册UC网盘✨
+✨新用户注册赠送1T空间✨"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->showUCRegisterDialog()V]  idx=34
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "https://drive.uc.cn/s/81ab6c3095e24"
+      -> invoke-static v5, Lcom/github/catvod/spider/merge/m/m;->a(Ljava/lang/String;)Landroid/graphics/Bitmap;
+      -> move-result-object v5
+
+[Lcom/github/catvod/spider/merge/m/G;->showXunleiRegisterDialog()V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->showXunleiRegisterDialog()V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "✨扫码下载APP注册迅雷云盘✨
+✨新用户注册赠送1T空间✨"
+      -> invoke-virtual v4, v5, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v4, v2, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->showXunleiRegisterDialog()V]  idx=34
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "https://pan.xunlei.com/s/VP5vfFV0ZllMvhvS8nsyGgzbA1"
+      -> invoke-static v5, Lcom/github/catvod/spider/merge/m/m;->a(Ljava/lang/String;)Landroid/graphics/Bitmap;
+      -> move-result-object v5
+
+[Lcom/github/catvod/spider/merge/m/G;->v(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v1, 1
+      -> invoke-virtual v0, v1, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v2, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->v(Ljava/util/Map;)V]  idx=16
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v5
+      -> invoke-direct v4, v5, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v5, "flag"
+      -> invoke-interface v11, v5, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+      -> move-result-object v5
+
+[Lcom/github/catvod/spider/merge/m/G;->v(Ljava/util/Map;)V]  idx=38
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v8
+      -> invoke-virtual v8, Landroid/app/Application;->getPackageManager()Landroid/content/pm/PackageManager;
+      -> move-result-object v8
+      -> const-string v9, "android.hardware.type.television"
+      -> invoke-virtual v8, v9, Landroid/content/pm/PackageManager;->hasSystemFeature(Ljava/lang/String;)Z
+
+[Lcom/github/catvod/spider/merge/m/G;->v(Ljava/util/Map;)V]  idx=52
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v7
+      -> invoke-direct v5, v7, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> const/16 v7, 30
+      -> invoke-virtual v5, v7, v7, v7, v7, Landroid/widget/ImageView;->setPadding(I I I I)V
+      -> const v7, -1
+
+[Lcom/github/catvod/spider/merge/m/G;->x(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> const v1, -3355444
+      -> invoke-virtual v0, v1, Landroid/widget/EditText;->setHintTextColor(I)V
+      -> const-string v2, "请输入123云盘账号"
+
+[Lcom/github/catvod/spider/merge/m/G;->x(Ljava/util/Map;)V]  idx=9
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v3
+      -> invoke-direct v2, v3, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> const/16 v3, 145
+      -> invoke-virtual v2, v3, Landroid/widget/EditText;->setInputType(I)V
+      -> invoke-virtual v2, v1, Landroid/widget/EditText;->setHintTextColor(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->x(Ljava/util/Map;)V]  idx=18
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v3
+      -> invoke-direct v1, v3, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v3, 1
+      -> invoke-virtual v1, v3, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v4, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->x(Ljava/util/Map;)V]  idx=42
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v8
+      -> invoke-direct v7, v8, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> invoke-static v6, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+      -> move-result v8
+      -> if-eqz v8, +004h
+
+[Lcom/github/catvod/spider/merge/m/G;->x(Ljava/util/Map;)V]  idx=93
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v7
+      -> invoke-direct v6, v7, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v7, "请使用浏览器扫描二维码"
+      -> invoke-virtual v6, v7, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v6, v4, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->x(Ljava/util/Map;)V]  idx=122
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v9
+      -> invoke-direct v7, v9, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v9, Landroid/widget/ImageView$ScaleType;->FIT_CENTER Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v7, v9, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> iget-object v9, v13, Lcom/github/catvod/spider/merge/m/G;->b Ljava/lang/String;
+
+[Lcom/github/catvod/spider/merge/m/G;->y(Ljava/util/Map;)V]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-direct v0, v1, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> const v1, -3355444
+      -> invoke-virtual v0, v1, Landroid/widget/EditText;->setHintTextColor(I)V
+      -> const-string v2, "请输入天翼云盘账号"
+
+[Lcom/github/catvod/spider/merge/m/G;->y(Ljava/util/Map;)V]  idx=9
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v3
+      -> invoke-direct v2, v3, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+      -> const/16 v3, 145
+      -> invoke-virtual v2, v3, Landroid/widget/EditText;->setInputType(I)V
+      -> invoke-virtual v2, v1, Landroid/widget/EditText;->setHintTextColor(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->y(Ljava/util/Map;)V]  idx=18
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v3
+      -> invoke-direct v1, v3, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+      -> const/4 v3, 1
+      -> invoke-virtual v1, v3, Landroid/widget/LinearLayout;->setOrientation(I)V
+      -> const/16 v4, 17
+
+[Lcom/github/catvod/spider/merge/m/G;->y(Ljava/util/Map;)V]  idx=42
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v8
+      -> invoke-direct v7, v8, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> invoke-static v6, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+      -> move-result v8
+      -> if-eqz v8, +004h
+
+[Lcom/github/catvod/spider/merge/m/G;->y(Ljava/util/Map;)V]  idx=92
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v7
+      -> invoke-direct v6, v7, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+      -> const-string v7, "请使用浏览器扫描二维码"
+      -> invoke-virtual v6, v7, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+      -> invoke-virtual v6, v4, Landroid/widget/TextView;->setGravity(I)V
+
+[Lcom/github/catvod/spider/merge/m/G;->y(Ljava/util/Map;)V]  idx=121
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v9
+      -> invoke-direct v7, v9, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+      -> sget-object v9, Landroid/widget/ImageView$ScaleType;->FIT_CENTER Landroid/widget/ImageView$ScaleType;
+      -> invoke-virtual v7, v9, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+      -> iget-object v9, v13, Lcom/github/catvod/spider/merge/m/G;->b Ljava/lang/String;
+
+[Lcom/github/catvod/spider/merge/m/H;->backupsConfig()V]  idx=15
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> new-instance v1, Lcom/github/catvod/spider/merge/m/HH$1;
+      -> invoke-direct v1, v0, Lcom/github/catvod/spider/merge/m/HH$1;-><init>(Landroid/content/Context;)V
+      -> new-instance v2, Landroid/os/Handler;
+      -> invoke-static Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+
+[Lcom/github/catvod/spider/merge/m/I;->c(I)I]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> invoke-virtual v0, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+      -> move-result-object v0
+      -> invoke-virtual v0, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+      -> move-result-object v0
+
+[Lcom/github/catvod/spider/merge/m/k;->d()Ljava/io/File;]  idx=1
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v1
+      -> invoke-virtual v1, Landroid/content/Context;->getFilesDir()Ljava/io/File;
+      -> move-result-object v1
+      -> const-string v2, "Pizazz"
+      -> invoke-direct v0, v1, v2, Ljava/io/File;-><init>(Ljava/io/File; Ljava/lang/String;)V
+
+[Lcom/github/catvod/spider/merge/m/l;->a()Landroid/content/SharedPreferences;]  idx=0
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v0
+      -> new-instance v1, Ljava/lang/StringBuilder;
+      -> invoke-direct v1, Ljava/lang/StringBuilder;-><init>()V
+      -> invoke-static Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+
+[Lcom/github/catvod/spider/merge/m/l;->a()Landroid/content/SharedPreferences;]  idx=4
+   invoke-static  Lcom/github/catvod/spider/Init;->context()Landroid/app/Application;
+      -> move-result-object v2
+      -> invoke-virtual v2, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+      -> move-result-object v2
+      -> invoke-virtual v1, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      -> const-string v2, "_preferences"
+
+=== suspicious string refs (killProcess / 黑名单 / 不匹配 / 二次打包 / 包名) ===
+  Lcom/github/catvod/spider/Danmu;->AppDanmu(Ljava/util/Map;)[Ljava/lang/Object;  ::  v6, "弹幕加载失败"
+  Lcom/github/catvod/spider/Danmu;->Danmu(Ljava/util/Map;)[Ljava/lang/Object;  ::  v6, "弹幕加载失败"
+  Lcom/github/catvod/spider/Danmu;->Danmu(Ljava/util/Map;)[Ljava/lang/Object;  ::  v12, "弹幕加载失败"
+  Lcom/github/catvod/spider/Init$1;->run()V  ::  v4, "本地文件MD5不匹配或文件不存在，开始下载压缩包..."
+  Lcom/github/catvod/spider/Init$1;->run()V  ::  v4, "文件校验失败！解压后的文件MD5与JSON中的MD5不匹配"
+  Lcom/github/catvod/spider/Init$2;->run()V  ::  v4, "本地文件MD5不匹配或文件不存在，开始下载压缩包..."
+  Lcom/github/catvod/spider/Init$2;->run()V  ::  v4, "文件校验失败！解压后的文件MD5与JSON中的MD5不匹配"
+  Lcom/github/catvod/spider/Init$3;->run()V  ::  Landroid/os/Process;->myPid()I
+  Lcom/github/catvod/spider/Init$3;->run()V  ::  v0, Landroid/os/Process;->killProcess(I)V
+  Lcom/github/catvod/spider/Init;->a(Landroid/content/Context;)Z  ::  v2, "包名不匹配，当前包名: "
+  Lcom/github/catvod/spider/Init;->b(Landroid/content/Context;)Z  ::  v2, "App名称不匹配，当前App名: "
+  Lcom/github/catvod/spider/Init;->init(Landroid/content/Context;)V  ::  v1, "签名DN命中黑名单，疑似二次打包"
+  Lcom/github/catvod/spider/Kuwo;->detailContent(Ljava/util/List;)Ljava/lang/String;  ::  v3, "加载失败"
+  Lcom/github/catvod/spider/Kuwo;->detailContent(Ljava/util/List;)Ljava/lang/String;  ::  v5, "加载失败"
+  Lcom/github/catvod/spider/Market;->restartApp(Landroid/content/Context;)V  ::  Landroid/os/Process;->myPid()I
+  Lcom/github/catvod/spider/Market;->restartApp(Landroid/content/Context;)V  ::  v1, Landroid/os/Process;->killProcess(I)V
+  Lcom/github/catvod/spider/merge/C0/j/l;->g(Ljava/io/File; Ljava/lang/String;)V  ::  v0, Ljava/lang/Process;->waitFor()I
+  Lcom/github/catvod/spider/merge/FM/A/l;->a(Ljava/lang/String;)V  ::  v0, Ljava/lang/Process;->waitFor()I
+  Lcom/github/catvod/spider/merge/FM/A/l;->b(Ljava/lang/String;)V  ::  v0, Ljava/lang/Process;->getInputStream()Ljava/io/InputStream;
+  Lcom/github/catvod/spider/merge/FM/A/l;->b(Ljava/lang/String;)V  ::  v0, Ljava/lang/Process;->waitFor()I
+  Lcom/github/catvod/spider/merge/Z/e;->b(Lcom/github/catvod/spider/merge/Z/e;)V  ::  v0, "弹幕加载失败"
+  Lcom/github/catvod/spider/merge/Z/e;->g(Lcom/github/catvod/spider/merge/Z/e;)V  ::  v0, "详情加载失败"
+  Lcom/github/catvod/spider/merge/m/HH$1;->run()V  ::  Landroid/os/Process;->myPid()I
+  Lcom/github/catvod/spider/merge/m/HH$1;->run()V  ::  v0, Landroid/os/Process;->killProcess(I)V
+  Lcom/github/catvod/spider/merge/m/k;->c(Ljava/lang/String;)V  ::  v0, Ljava/lang/Process;->waitFor()I

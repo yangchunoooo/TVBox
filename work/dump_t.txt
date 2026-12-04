@@ -1,0 +1,125 @@
+
+############### CLASS Lcom/github/catvod/spider/Init$3; ###############
+
+--- run()V (code_off=2112084) ---
+   const-wide/16          v0, 5000
+   invoke-static          v0, v1, Ljava/lang/Thread;->sleep(J)V
+   goto                   +5h
+   move-exception         v0
+   invoke-virtual         v0, Ljava/lang/InterruptedException;->printStackTrace()V
+   invoke-static          Landroid/os/Process;->myPid()I
+   move-result            v0
+   invoke-static          v0, Landroid/os/Process;->killProcess(I)V
+   return-void            
+
+############### CLASS Lcom/github/catvod/spider/Init; ###############
+
+--- init(Landroid/content/Context;)V (code_off=2114468) ---
+   invoke-static          v10, Lcom/github/catvod/spider/Init;->c(Landroid/content/Context;)Z
+   move-result            v1
+   if-eqz                 v1, +009h
+   const-string           v1, "签名DN命中黑名单，疑似二次打包"
+   invoke-static          v1, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+   goto/16                +07fh
+   invoke-static          Lcom/github/catvod/spider/Init;->get()Lcom/github/catvod/spider/Init;
+   move-result-object     v1
+   move-object            v2, v10
+   check-cast             v2, Landroid/app/Application;
+   iput-object            v2, v1, Lcom/github/catvod/spider/Init;->c Landroid/app/Application;
+   invoke-static          Lcom/github/catvod/spider/Init;->saveConfig()V
+   invoke-static          Lcom/github/catvod/spider/Init;->startFloatBall()V
+   const-string           v1, "android.permission.INTERNET"
+   invoke-virtual         v10, v1, Landroid/content/Context;->checkCallingOrSelfPermission(Ljava/lang/String;)I
+   move-result            v1
+   if-eqz                 v1, +009h
+   const-string           v1, "缺少INTERNET权限，无法执行网络操作"
+   invoke-static          v1, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+   goto/16                +04fh
+   const-string           v1, "connectivity"
+   invoke-virtual         v10, v1, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+   move-result-object     v1
+   check-cast             v1, Landroid/net/ConnectivityManager;
+   invoke-virtual         v1, Landroid/net/ConnectivityManager;->getActiveNetworkInfo()Landroid/net/NetworkInfo;
+   move-result-object     v1
+   if-eqz                 v1, +03ch
+   invoke-virtual         v1, Landroid/net/NetworkInfo;->isConnected()Z
+   move-result            v1
+   if-eqz                 v1, +036h
+   const-string           v1, "网络连接正常，启动所有网络任务"
+   invoke-static          v1, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+   invoke-static          v10, Lcom/github/catvod/spider/Init;->startGoProxy(Landroid/content/Context;)V
+   new-instance           v1, Ljava/lang/Thread;
+   sget-object            v2, Lcom/github/catvod/spider/merge/A/aa;->a Lcom/github/catvod/spider/merge/A/aa;
+   invoke-direct          v1, v2, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+   invoke-virtual         v1, Ljava/lang/Thread;->start()V
+   new-instance           v1, Ljava/lang/Thread;
+   sget-object            v2, Lcom/github/catvod/spider/merge/A/ab;->b Lcom/github/catvod/spider/merge/A/ab;
+   invoke-direct          v1, v2, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+   invoke-virtual         v1, Ljava/lang/Thread;->start()V
+   new-instance           v1, Ljava/lang/Thread;
+   sget-object            v2, Lcom/github/catvod/spider/merge/A/ad;->d Lcom/github/catvod/spider/merge/A/ad;
+   invoke-direct          v1, v2, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+   invoke-virtual         v1, Ljava/lang/Thread;->start()V
+   new-instance           v1, Ljava/lang/Thread;
+   new-instance           v2, Lcom/github/catvod/spider/Init$UP;
+   invoke-direct          v2, v10, Lcom/github/catvod/spider/Init$UP;-><init>(Landroid/content/Context;)V
+   invoke-direct          v1, v2, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+   invoke-virtual         v1, Ljava/lang/Thread;->start()V
+   goto                   +6h
+   const-string           v1, "网络不可用，请检查连接"
+   invoke-static          v1, Lcom/github/catvod/spider/merge/m/I;->i(Ljava/lang/String;)V
+   return-void            
+   move-exception         v1
+   invoke-virtual         v1, Ljava/lang/Exception;->printStackTrace()V
+   const-string           v2, "初始化异常: "
+   invoke-static          v2, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+   invoke-virtual         v1, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+   move-result-object     v1
+   invoke-static          v1, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+   return-void            
+   invoke-static          Lcom/github/catvod/spider/Init;->get()Lcom/github/catvod/spider/Init;
+   move-result-object     v1
+   move-object            v4, v10
+   check-cast             v4, Landroid/app/Application;
+   iput-object            v4, v1, Lcom/github/catvod/spider/Init;->c Landroid/app/Application;
+   const-string           v1, "6ODi1b8xyfKfZpaErEEE9w=="
+   const-string           v4, "1234123412341234"
+   const-string           v5, "1234123412341234"
+   invoke-static          v1, v4, v5, Lcom/github/catvod/spider/merge/m/a;->a(Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;)Ljava/lang/String;
+   move-result-object     v6
+   invoke-static          v6, Lcom/github/catvod/spider/merge/m/I;->i(Ljava/lang/String;)V
+   new-instance           v6, Ljava/lang/Thread;
+   new-instance           v7, Lcom/github/catvod/spider/Init$3;
+   invoke-direct          v7, Lcom/github/catvod/spider/Init$3;-><init>()V
+   invoke-direct          v6, v7, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+   invoke-virtual         v6, Ljava/lang/Thread;->start()V
+   return-void            
+   move-exception         v1
+   invoke-virtual         v1, Ljava/lang/Exception;->printStackTrace()V
+   return-void            
+
+############### CLASS Lcom/github/catvod/spider/merge/m/HH$1; ###############
+
+--- run()V (code_off=3472228) ---
+   const-wide/16          v0, 500
+   invoke-static          v0, v1, Ljava/lang/Thread;->sleep(J)V
+   goto                   +1h
+   iget-object            v0, v6, Lcom/github/catvod/spider/merge/m/HH$1;->val$context Landroid/content/Context;
+   invoke-virtual         v0, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+   move-result-object     v1
+   invoke-virtual         v0, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+   move-result-object     v2
+   invoke-virtual         v1, v2, Landroid/content/pm/PackageManager;->getLaunchIntentForPackage(Ljava/lang/String;)Landroid/content/Intent;
+   move-result-object     v1
+   const                  v2, 268468224
+   invoke-virtual         v1, v2, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+   invoke-virtual         v0, v1, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+   const-wide/16          v2, 200
+   invoke-static          v2, v3, Ljava/lang/Thread;->sleep(J)V
+   invoke-static          Landroid/os/Process;->myPid()I
+   move-result            v0
+   invoke-static          v0, Landroid/os/Process;->killProcess(I)V
+   goto                   +5h
+   move-exception         v0
+   invoke-virtual         v0, Ljava/lang/Exception;->printStackTrace()V
+   return-void            

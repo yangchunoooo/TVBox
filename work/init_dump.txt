@@ -1,0 +1,281 @@
+total classes: 3222
+found class: Lcom/github/catvod/spider/Init;
+
+=== all methods in Init ===
+  <init>       ()V                          code=yes  off=2112504
+  a            (Landroid/content/Context;)Z code=yes  off=2112564
+  b            (Landroid/content/Context;)Z code=yes  off=2112772
+  c            (Landroid/content/Context;)Z code=yes  off=2113016
+  checkPermission ()V                          code=yes  off=2113264
+  context      ()Landroid/app/Application;  code=yes  off=2113620
+  d            (Ljava/io/File;)Ljava/lang/String; code=yes  off=2113652
+  execute      (Ljava/lang/Runnable;)V      code=yes  off=2113844
+  get          ()Lcom/github/catvod/spider/Init; code=yes  off=2113880
+  getActivity  ()Landroid/app/Activity;     code=yes  off=2113904
+  getConfigActivity ()Landroid/app/Activity;     code=yes  off=2114104
+  i            (Ljava/lang/String;)Ljava/io/InputStream; code=yes  off=2114276
+  init         (Landroid/content/Context;)V code=yes  off=2114468
+  interceptActivityStart ()V                          code=yes  off=2114872
+  post         (Ljava/lang/Runnable;)V      code=yes  off=2115108
+  run          (Ljava/lang/Runnable;)V      code=yes  off=2115144
+  run          (Ljava/lang/Runnable; I)V    code=yes  off=2115180
+  saveConfig   ()V                          code=yes  off=2115220
+  startFloatBall ()V                          code=yes  off=2115592
+  startGoProxy (Landroid/content/Context;)V code=yes  off=2115704
+  write        (Ljava/io/File; Ljava/io/InputStream;)V code=yes  off=2115844
+
+########## init  init(Landroid/content/Context;)V ##########
+        ?  invoke-static          v10, Lcom/github/catvod/spider/Init;->c(Landroid/content/Context;)Z
+        ?  move-result            v1
+        ?  if-eqz                 v1, +009h
+        ?  const-string           v1, "签名DN命中黑名单，疑似二次打包"
+        ?  invoke-static          v1, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+        ?  goto/16                +07fh
+        ?  invoke-static          Lcom/github/catvod/spider/Init;->get()Lcom/github/catvod/spider/Init;
+        ?  move-result-object     v1
+        ?  move-object            v2, v10
+        ?  check-cast             v2, Landroid/app/Application;
+        ?  iput-object            v2, v1, Lcom/github/catvod/spider/Init;->c Landroid/app/Application;
+        ?  invoke-static          Lcom/github/catvod/spider/Init;->saveConfig()V
+        ?  invoke-static          Lcom/github/catvod/spider/Init;->startFloatBall()V
+        ?  const-string           v1, "android.permission.INTERNET"
+        ?  invoke-virtual         v10, v1, Landroid/content/Context;->checkCallingOrSelfPermission(Ljava/lang/String;)I
+        ?  move-result            v1
+        ?  if-eqz                 v1, +009h
+        ?  const-string           v1, "缺少INTERNET权限，无法执行网络操作"
+        ?  invoke-static          v1, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+        ?  goto/16                +04fh
+        ?  const-string           v1, "connectivity"
+        ?  invoke-virtual         v10, v1, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+        ?  move-result-object     v1
+        ?  check-cast             v1, Landroid/net/ConnectivityManager;
+        ?  invoke-virtual         v1, Landroid/net/ConnectivityManager;->getActiveNetworkInfo()Landroid/net/NetworkInfo;
+        ?  move-result-object     v1
+        ?  if-eqz                 v1, +03ch
+        ?  invoke-virtual         v1, Landroid/net/NetworkInfo;->isConnected()Z
+        ?  move-result            v1
+        ?  if-eqz                 v1, +036h
+        ?  const-string           v1, "网络连接正常，启动所有网络任务"
+        ?  invoke-static          v1, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+        ?  invoke-static          v10, Lcom/github/catvod/spider/Init;->startGoProxy(Landroid/content/Context;)V
+        ?  new-instance           v1, Ljava/lang/Thread;
+        ?  sget-object            v2, Lcom/github/catvod/spider/merge/A/aa;->a Lcom/github/catvod/spider/merge/A/aa;
+        ?  invoke-direct          v1, v2, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+        ?  invoke-virtual         v1, Ljava/lang/Thread;->start()V
+        ?  new-instance           v1, Ljava/lang/Thread;
+        ?  sget-object            v2, Lcom/github/catvod/spider/merge/A/ab;->b Lcom/github/catvod/spider/merge/A/ab;
+        ?  invoke-direct          v1, v2, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+        ?  invoke-virtual         v1, Ljava/lang/Thread;->start()V
+        ?  new-instance           v1, Ljava/lang/Thread;
+        ?  sget-object            v2, Lcom/github/catvod/spider/merge/A/ad;->d Lcom/github/catvod/spider/merge/A/ad;
+        ?  invoke-direct          v1, v2, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+        ?  invoke-virtual         v1, Ljava/lang/Thread;->start()V
+        ?  new-instance           v1, Ljava/lang/Thread;
+        ?  new-instance           v2, Lcom/github/catvod/spider/Init$UP;
+        ?  invoke-direct          v2, v10, Lcom/github/catvod/spider/Init$UP;-><init>(Landroid/content/Context;)V
+        ?  invoke-direct          v1, v2, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+        ?  invoke-virtual         v1, Ljava/lang/Thread;->start()V
+        ?  goto                   +6h
+        ?  const-string           v1, "网络不可用，请检查连接"
+        ?  invoke-static          v1, Lcom/github/catvod/spider/merge/m/I;->i(Ljava/lang/String;)V
+        ?  return-void            
+        ?  move-exception         v1
+        ?  invoke-virtual         v1, Ljava/lang/Exception;->printStackTrace()V
+        ?  const-string           v2, "初始化异常: "
+        ?  invoke-static          v2, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+        ?  invoke-virtual         v1, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+        ?  move-result-object     v1
+        ?  invoke-static          v1, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+        ?  return-void            
+        ?  invoke-static          Lcom/github/catvod/spider/Init;->get()Lcom/github/catvod/spider/Init;
+        ?  move-result-object     v1
+        ?  move-object            v4, v10
+        ?  check-cast             v4, Landroid/app/Application;
+        ?  iput-object            v4, v1, Lcom/github/catvod/spider/Init;->c Landroid/app/Application;
+        ?  const-string           v1, "6ODi1b8xyfKfZpaErEEE9w=="
+        ?  const-string           v4, "1234123412341234"
+        ?  const-string           v5, "1234123412341234"
+        ?  invoke-static          v1, v4, v5, Lcom/github/catvod/spider/merge/m/a;->a(Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;)Ljava/lang/String;
+        ?  move-result-object     v6
+        ?  invoke-static          v6, Lcom/github/catvod/spider/merge/m/I;->i(Ljava/lang/String;)V
+        ?  new-instance           v6, Ljava/lang/Thread;
+        ?  new-instance           v7, Lcom/github/catvod/spider/Init$3;
+        ?  invoke-direct          v7, Lcom/github/catvod/spider/Init$3;-><init>()V
+        ?  invoke-direct          v6, v7, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+        ?  invoke-virtual         v6, Ljava/lang/Thread;->start()V
+        ?  return-void            
+        ?  move-exception         v1
+        ?  invoke-virtual         v1, Ljava/lang/Exception;->printStackTrace()V
+        ?  return-void            
+  --- called by (0) ---
+
+########## <init>  <init>()V ##########
+        ?  invoke-direct          v2, Ljava/lang/Object;-><init>()V
+        ?  new-instance           v0, Landroid/os/Handler;
+        ?  invoke-static          Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+        ?  move-result-object     v1
+        ?  invoke-direct          v0, v1, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+        ?  iput-object            v0, v2, Lcom/github/catvod/spider/Init;->b Landroid/os/Handler;
+        ?  const/4                v0, 5
+        ?  invoke-static          v0, Ljava/util/concurrent/Executors;->newFixedThreadPool(I)Ljava/util/concurrent/ExecutorService;
+        ?  move-result-object     v0
+        ?  iput-object            v0, v2, Lcom/github/catvod/spider/Init;->a Ljava/util/concurrent/ExecutorService;
+        ?  return-void            
+  --- called by (0) ---
+
+########## a  a(Landroid/content/Context;)Z ##########
+        ?  invoke-virtual         v5, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+        ?  move-result-object     v0
+        ?  const-string           v1, "CiH7mT8Z5SsWtxVyK0yesTJ7LhJ9/GNlP/hj8RNMTpFQmv7rLktoFkd+dOJadCK6WnE30Llr1P3Rg+X/zW/sG2H8OhMg9xeqBY00aX3/fqmjZo37hlqYML8Dh6Vn3zCAv0rIbM1zH/nBlIUCXnPR0DsZzmNsDmiHYSVjer1g+T5NS2E2FuQIenTd7sfW5C8T75RvPpRewj8NSBaXcHCEyux4yqsq/d6d/fKdWxx/WBDY+0pLnR4zdrKzXensid9NcpBSRPZWEXdp/FB6TX/szXUZ4Kq1GlOMGEVDVhpsRl4YYpyl60gXtbuX1na4iCJ07Xcf4tRrzJbMeNVcRHmDgjwSGoX1JTqgtkzGtOHNgysY3Hg1s07fIYCPO/UMw2G7UyJxnJ0wnZZ4QBuZPMsp928fbqQgFNdt1F5cUej8+SxeWgE5k/iMMnZFHeDhvKyr9qsJgnoPUN6JKN7AiaZKlgF8GvKWhtUC5E3rQ3Hbiy0XjYq4HdpmcMS67E2kkE2YGtrQiYzp7HyVOVR0g1BjcjzNvMDGURgPyUWFGd04G+E8wgZUgk7Gq4UKdY1Vp5Z/wS9wloNx7wVhWwLE6gi/XMvt3sOUVeWVaCoCNUdh3b2c6TJcktFayuhMGxrDRpVWJVnaBmMyt8qWM4/ZHQAgMNzXQOE5OBUcFmiMQzi/70wwaL3VqFRodwnq5Y+zQnhvZzT34AkNKRt5P2kY7jhp5X5kB2W24uYzSO9M2ZeW3NY3heGbk2+vfedlIiDx1HJcCnaMDaMmgswxLi6giuuuYi6WCOxHPLRkAiOgfL+prM1xpSWqFAuAtzBnKSXdYR5tfZCWzyTsdO8GjXbZhTayp0d5hyLD/ddCJ3IJIcCorcB85Eg8st1uNv/1UydaDmxZcMq7j2+nDF26GkvoUxISpqZjsulwZhPZhTvd6FjbKQbnThyFP2CaTHKipbEdAzeOymozmvCxRreaAqEk3Ma+M+vZTjEYVjjAePLHylb0YrUn1bPGt/CRhFjLu7DEYG6+cbWeTpkfHHz0+mQEC44fQpbdt9U5TRV00GIoiKNGEsVP8RTuJNm3HY7jMTiTyqVfzleeRLfoAW6ZbpQEkzqbFzryyGJGA30jsAFoaZFfSuh5TYI9y3X0dDa8UjXcE52sAFO9z5SGZmo+jbrx58eQxgLOnq05JCAmJI6VK8s+7EEgDZOy8qa20BIvMk7bNstqqkut3XxSS5BqO7I/AQAgpx4P/qtNpiBsfZM01B0Aei0pBVQIIIEFsx67R7Qt35oErsTkOJFFDK3oukVYTBF7wxyGzpZTGxDq+JLT0VfNzoQCwiPVkDvCVfYtn86VWSgTFRTXlDgt7kHkR68oxSQC6hJKZUsLJhr7Y0Stx/M/v71dqiQgOStf46g5VOBWHJ/5kzNMZFO3VRhuiT9B0fVOlz0VYJwZDjIEESteyMnnG5+ARpQmYCjj0+KgaX2Tftjw"
+        ?  const-string           v2, "1234123412341234"
+        ?  const-string           v3, "1234123412341234"
+        ?  invoke-static          v1, v2, v3, Lcom/github/catvod/spider/merge/m/a;->a(Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;)Ljava/lang/String;
+        ?  move-result-object     v1
+        ?  new-instance           v2, Ljava/lang/StringBuilder;
+        ?  invoke-direct          v2, Ljava/lang/StringBuilder;-><init>()V
+        ?  const-string           v3, ","
+        ?  invoke-virtual         v2, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, v1, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+        ?  move-result-object     v1
+        ?  new-instance           v2, Ljava/lang/StringBuilder;
+        ?  invoke-direct          v2, Ljava/lang/StringBuilder;-><init>()V
+        ?  invoke-virtual         v2, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+        ?  move-result-object     v2
+        ?  invoke-virtual         v1, v2, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+        ?  move-result            v1
+        ?  if-nez                 v1, +018h
+        ?  new-instance           v1, Ljava/lang/StringBuilder;
+        ?  invoke-direct          v1, Ljava/lang/StringBuilder;-><init>()V
+        ?  const-string           v2, "包名不匹配，当前包名: "
+        ?  invoke-virtual         v1, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v1, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v1, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+        ?  move-result-object     v0
+        ?  invoke-static          v0, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+        ?  const/4                v0, 0
+        ?  return                 v0
+        ?  const/4                v0, 1
+        ?  return                 v0
+        ?  move-exception         v0
+        ?  invoke-virtual         v0, Ljava/lang/Exception;->printStackTrace()V
+        ?  const/4                v0, 0
+        ?  return                 v0
+  --- called by (0) ---
+
+########## b  b(Landroid/content/Context;)Z ##########
+        ?  invoke-virtual         v6, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+        ?  move-result-object     v0
+        ?  invoke-virtual         v6, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+        ?  move-result-object     v1
+        ?  const/4                v2, 0
+        ?  invoke-virtual         v1, v0, v2, Landroid/content/pm/PackageManager;->getApplicationInfo(Ljava/lang/String; I)Landroid/content/pm/ApplicationInfo;
+        ?  move-result-object     v0
+        ?  invoke-virtual         v1, v0, Landroid/content/pm/PackageManager;->getApplicationLabel(Landroid/content/pm/ApplicationInfo;)Ljava/lang/CharSequence;
+        ?  move-result-object     v0
+        ?  invoke-interface       v0, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+        ?  move-result-object     v0
+        ?  const-string           v1, "emnJecdMz87MFx2I1QRel3AWTZJq9oCjI2N1+VXdtg8Sk1QzVU6k6SAbDzSPzr6QlTzxmL7EAgTkQpnE7sQUu8Ql6s6EbRY6mdSCze9UItqN5DWhUFfEqZEBqFKFhxbPMb5y902ledskxLdpm2jDBCQYs+MgqpfWBFfwFdvPgMvaLPNHgEZAvDe6wrqDqEFheOYH7PL0paYjzHwK3ScS5tXLGLByC/i/icFR0zm05PXOhkvS+c4FDi0cEuwSa+rKv8ZAEjnQJRLiwwY8Y0c9MKSlLOVsq/TK8Ps60FVEaEw9tQrQHUd+EqAPZcsKbgkCSM2AShoxb7lKPX5ZeNtUh5NvIrhDULf8Pg1SncPjOVds2hJFcXyFzAiX10rXORuJJm3QksKIbfvm7j6VJ1cGhKHFXvZCkqjD6krf/TNPniw="
+        ?  const-string           v2, "1234123412341234"
+        ?  const-string           v3, "1234123412341234"
+        ?  invoke-static          v1, v2, v3, Lcom/github/catvod/spider/merge/m/a;->a(Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;)Ljava/lang/String;
+        ?  move-result-object     v1
+        ?  new-instance           v2, Ljava/lang/StringBuilder;
+        ?  invoke-direct          v2, Ljava/lang/StringBuilder;-><init>()V
+        ?  const-string           v3, ","
+        ?  invoke-virtual         v2, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, v1, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+        ?  move-result-object     v1
+        ?  new-instance           v2, Ljava/lang/StringBuilder;
+        ?  invoke-direct          v2, Ljava/lang/StringBuilder;-><init>()V
+        ?  invoke-virtual         v2, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v2, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+        ?  move-result-object     v2
+        ?  invoke-virtual         v1, v2, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+        ?  move-result            v1
+        ?  if-nez                 v1, +018h
+        ?  new-instance           v1, Ljava/lang/StringBuilder;
+        ?  invoke-direct          v1, Ljava/lang/StringBuilder;-><init>()V
+        ?  const-string           v2, "App名称不匹配，当前App名: "
+        ?  invoke-virtual         v1, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v1, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        ?  invoke-virtual         v1, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+        ?  move-result-object     v0
+        ?  invoke-static          v0, Lcom/github/catvod/crawler/SpiderDebug;->log(Ljava/lang/String;)V
+        ?  const/4                v0, 0
+        ?  return                 v0
+        ?  const/4                v0, 1
+        ?  return                 v0
+        ?  move-exception         v0
+        ?  invoke-virtual         v0, Ljava/lang/Exception;->printStackTrace()V
+        ?  const/4                v0, 0
+        ?  return                 v0
+  --- called by (0) ---
+
+########## c  c(Landroid/content/Context;)Z ##########
+        ?  const/4                v0, 0
+        ?  invoke-virtual         v8, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+        ?  move-result-object     v1
+        ?  invoke-virtual         v8, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+        ?  move-result-object     v2
+        ?  const/16               v3, 64
+        ?  invoke-virtual         v1, v2, v3, Landroid/content/pm/PackageManager;->getPackageInfo(Ljava/lang/String; I)Landroid/content/pm/PackageInfo;
+        ?  move-result-object     v1
+        ?  iget-object            v1, v1, Landroid/content/pm/PackageInfo;->signatures [Landroid/content/pm/Signature;
+        ?  if-eqz                 v1, +057h
+        ?  array-length           v2, v1
+        ?  if-lez                 v2, +054h
+        ?  const/4                v2, 0
+        ?  aget-object            v1, v1, v2
+        ?  invoke-virtual         v1, Landroid/content/pm/Signature;->toByteArray()[B
+        ?  move-result-object     v1
+        ?  const-string           v2, "X.509"
+        ?  invoke-static          v2, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
+        ?  move-result-object     v2
+        ?  new-instance           v3, Ljava/io/ByteArrayInputStream;
+        ?  invoke-direct          v3, v1, Ljava/io/ByteArrayInputStream;-><init>([B)V
+        ?  invoke-virtual         v2, v3, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
+        ?  move-result-object     v1
+        ?  check-cast             v1, Ljava/security/cert/X509Certificate;
+        ?  invoke-virtual         v1, Ljava/security/cert/X509Certificate;->getSubjectDN()Ljava/security/Principal;
+        ?  move-result-object     v1
+        ?  invoke-interface       v1, Ljava/security/Principal;->getName()Ljava/lang/String;
+        ?  move-result-object     v1
+        ?  const-string           v2, "1613616e64726f696440616e64726f69642e636f6d"
+        ?  invoke-virtual         v1, v2, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+        ?  move-result            v2
+        ?  if-nez                 v2, +02bh
+        ?  const-string           v2, "CN=np,OU=np,O=np"
+        ?  invoke-virtual         v1, v2, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+        ?  move-result            v2
+        ?  if-nez                 v2, +023h
+        ?  const-string           v2, "CN=Android,OU=Android,O=Android"
+        ?  invoke-virtual         v1, v2, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+        ?  move-result            v2
+        ?  if-nez                 v2, +01bh
+        ?  const-string           v2, "CN=apktool"
+        ?  invoke-virtual         v1, v2, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+        ?  move-result            v2
+        ?  if-nez                 v2, +013h
+        ?  const-string           v2, "CN=MT Manager"
+        ?  invoke-virtual         v1, v2, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+        ?  move-result            v2
+        ?  if-nez                 v2, +00bh
+        ?  const-string           v2, "CN=AndroResGuard"
+        ?  invoke-virtual         v1, v2, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+        ?  move-result            v2
+        ?  if-nez                 v2, +003h
+        ?  goto                   +2h
+        ?  const/4                v0, 1
+        ?  return                 v0
+        ?  move-exception         v1
+        ?  return                 v0
+  --- called by (0) ---
