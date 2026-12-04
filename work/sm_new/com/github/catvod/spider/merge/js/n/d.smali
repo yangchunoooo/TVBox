@@ -1,0 +1,32 @@
+.class public final synthetic Lcom/github/catvod/spider/merge/js/n/d;
+.super Ljava/lang/ThreadLocal;
+
+
+# instance fields
+.field public final synthetic a:Lcom/github/catvod/spider/merge/js/n/c;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lcom/github/catvod/spider/merge/js/n/c;)V
+    .registers 2
+
+    invoke-direct {p0}, Ljava/lang/ThreadLocal;-><init>()V
+
+    iput-object p1, p0, Lcom/github/catvod/spider/merge/js/n/d;->a:Lcom/github/catvod/spider/merge/js/n/c;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final synthetic initialValue()Ljava/lang/Object;
+    .registers 1
+
+    iget-object p0, p0, Lcom/github/catvod/spider/merge/js/n/d;->a:Lcom/github/catvod/spider/merge/js/n/c;
+
+    invoke-virtual {p0}, Lcom/github/catvod/spider/merge/js/n/c;->get()Ljava/lang/Object;
+
+    move-result-object p0
+
+    return-object p0
+.end method

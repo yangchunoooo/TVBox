@@ -1,0 +1,153 @@
+.class Lcom/github/catvod/spider/Hxq$3;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/util/Comparator;
+
+
+# annotations
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Ljava/util/Comparator<",
+        "Lorg/json/JSONObject;",
+        ">;"
+    }
+.end annotation
+
+
+# direct methods
+.method constructor <init>()V
+    .registers 1
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public bridge synthetic compare(Ljava/lang/Object;Ljava/lang/Object;)I
+    .registers 3
+
+    check-cast p1, Lorg/json/JSONObject;
+
+    check-cast p2, Lorg/json/JSONObject;
+
+    invoke-virtual {p0, p1, p2}, Lcom/github/catvod/spider/Hxq$3;->compare(Lorg/json/JSONObject;Lorg/json/JSONObject;)I
+
+    move-result p1
+
+    return p1
+.end method
+
+.method public compare(Lorg/json/JSONObject;Lorg/json/JSONObject;)I
+    .registers 13
+
+    const-wide/16 v3, 0x0
+
+    :try_start_2
+    const-string v5, "updateTime"
+
+    invoke-virtual {p1, v5}, Lorg/json/JSONObject;->opt(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v5
+
+    invoke-static {v5}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v5}, Ljava/lang/Long;->parseLong(Ljava/lang/String;)J
+
+    move-result-wide v5
+    :try_end_10
+    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_10} :catch_11
+
+    goto :goto_12
+
+    :catch_11
+    move-wide v5, v3
+
+    :goto_12
+    :try_start_12
+    const-string v1, "updateTime"
+
+    invoke-virtual {p2, v1}, Lorg/json/JSONObject;->opt(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    invoke-static {v1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Ljava/lang/Long;->parseLong(Ljava/lang/String;)J
+
+    move-result-wide v7
+    :try_end_20
+    .catch Ljava/lang/Exception; {:try_start_12 .. :try_end_20} :catch_21
+
+    goto :goto_23
+
+    :catch_21
+    nop
+
+    move-wide v7, v3
+
+    :goto_23
+    cmp-long v1, v5, v3
+
+    if-nez v1, :cond_37
+
+    :try_start_27
+    const-string v1, "publishTime"
+
+    invoke-virtual {p1, v1}, Lorg/json/JSONObject;->opt(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object p1
+
+    invoke-static {p1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {p1}, Ljava/lang/Long;->parseLong(Ljava/lang/String;)J
+
+    move-result-wide v5
+    :try_end_35
+    .catch Ljava/lang/Exception; {:try_start_27 .. :try_end_35} :catch_36
+
+    goto :goto_37
+
+    :catch_36
+    nop
+
+    :cond_37
+    :goto_37
+    cmp-long p1, v7, v3
+
+    if-nez p1, :cond_49
+
+    :try_start_3b
+    const-string p1, "publishTime"
+
+    invoke-virtual {p2, p1}, Lorg/json/JSONObject;->opt(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object p1
+
+    invoke-static {p1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {p1}, Ljava/lang/Long;->parseLong(Ljava/lang/String;)J
+
+    move-result-wide v7
+    :try_end_49
+    .catch Ljava/lang/Exception; {:try_start_3b .. :try_end_49} :catch_49
+
+    :catch_49
+    :cond_49
+    invoke-static {v7, v8, v5, v6}, Ljava/lang/Long;->compare(JJ)I
+
+    move-result p1
+
+    return p1
+.end method
