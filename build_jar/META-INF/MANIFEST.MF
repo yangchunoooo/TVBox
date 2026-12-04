@@ -1,0 +1,5 @@
+Manifest-Version: 1.0
+Created-By: PrivateCinema Builder 1.0
+Implementation-Title: 私人影院
+Implementation-Version: 1.0.0
+
