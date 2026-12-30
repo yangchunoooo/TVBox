@@ -1,0 +1,38 @@
+.class final enum Lcom/github/catvod/spider/merge/FM/L/p0;
+.super Lcom/github/catvod/spider/merge/FM/L/j1;
+
+
+# direct methods
+.method constructor <init>()V
+    .registers 4
+
+    #@0
+    const-string v0, "CharacterReferenceInData"
+
+    #@2
+    const/4 v1, 0x1
+
+    #@3
+    const/4 v2, 0x0
+
+    #@4
+    invoke-direct {p0, v0, v1, v2}, Lcom/github/catvod/spider/merge/FM/L/j1;-><init>(Ljava/lang/String;ILcom/github/catvod/spider/merge/FM/L/e0;)V
+
+    #@7
+    return-void
+.end method
+
+
+# virtual methods
+.method final g(Lcom/github/catvod/spider/merge/FM/L/T;Lcom/github/catvod/spider/merge/FM/L/a;)V
+    .registers 3
+
+    #@0
+    sget-object p2, Lcom/github/catvod/spider/merge/FM/L/j1;->a:Lcom/github/catvod/spider/merge/FM/L/e0;
+
+    #@2
+    invoke-static {p1, p2}, Lcom/github/catvod/spider/merge/FM/L/j1;->a(Lcom/github/catvod/spider/merge/FM/L/T;Lcom/github/catvod/spider/merge/FM/L/j1;)V
+
+    #@5
+    return-void
+.end method

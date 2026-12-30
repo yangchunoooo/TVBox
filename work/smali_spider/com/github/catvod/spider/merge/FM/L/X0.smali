@@ -1,0 +1,156 @@
+.class final enum Lcom/github/catvod/spider/merge/FM/L/X0;
+.super Lcom/github/catvod/spider/merge/FM/L/j1;
+
+
+# direct methods
+.method constructor <init>()V
+    .registers 4
+
+    #@0
+    const-string v0, "BetweenDoctypePublicAndSystemIdentifiers"
+
+    #@2
+    const/16 v1, 0x3b
+
+    #@4
+    const/4 v2, 0x0
+
+    #@5
+    invoke-direct {p0, v0, v1, v2}, Lcom/github/catvod/spider/merge/FM/L/j1;-><init>(Ljava/lang/String;ILcom/github/catvod/spider/merge/FM/L/e0;)V
+
+    #@8
+    return-void
+.end method
+
+
+# virtual methods
+.method final g(Lcom/github/catvod/spider/merge/FM/L/T;Lcom/github/catvod/spider/merge/FM/L/a;)V
+    .registers 6
+
+    #@0
+    sget-object v0, Lcom/github/catvod/spider/merge/FM/L/j1;->a:Lcom/github/catvod/spider/merge/FM/L/e0;
+
+    #@2
+    invoke-virtual {p2}, Lcom/github/catvod/spider/merge/FM/L/a;->f()C
+
+    #@5
+    move-result p2
+
+    #@6
+    const/16 v1, 0x9
+
+    #@8
+    if-eq p2, v1, :cond_52
+
+    #@a
+    const/16 v1, 0xa
+
+    #@c
+    if-eq p2, v1, :cond_52
+
+    #@e
+    const/16 v1, 0xc
+
+    #@10
+    if-eq p2, v1, :cond_52
+
+    #@12
+    const/16 v1, 0xd
+
+    #@14
+    if-eq p2, v1, :cond_52
+
+    #@16
+    const/16 v1, 0x20
+
+    #@18
+    if-eq p2, v1, :cond_52
+
+    #@1a
+    const/16 v1, 0x22
+
+    #@1c
+    if-eq p2, v1, :cond_4a
+
+    #@1e
+    const/16 v1, 0x27
+
+    #@20
+    if-eq p2, v1, :cond_44
+
+    #@22
+    const/16 v1, 0x3e
+
+    #@24
+    if-eq p2, v1, :cond_3d
+
+    #@26
+    const v1, 0xffff
+
+    #@29
+    const/4 v2, 0x1
+
+    #@2a
+    if-eq p2, v1, :cond_36
+
+    #@2c
+    invoke-virtual {p1, p0}, Lcom/github/catvod/spider/merge/FM/L/T;->r(Lcom/github/catvod/spider/merge/FM/L/j1;)V
+
+    #@2f
+    iget-object p2, p1, Lcom/github/catvod/spider/merge/FM/L/T;->m:Lcom/github/catvod/spider/merge/FM/L/K;
+
+    #@31
+    iput-boolean v2, p2, Lcom/github/catvod/spider/merge/FM/L/K;->h:Z
+
+    #@33
+    sget-object p2, Lcom/github/catvod/spider/merge/FM/L/j1;->n0:Lcom/github/catvod/spider/merge/FM/L/d1;
+
+    #@35
+    goto :goto_4f
+
+    #@36
+    :cond_36
+    invoke-virtual {p1, p0}, Lcom/github/catvod/spider/merge/FM/L/T;->q(Lcom/github/catvod/spider/merge/FM/L/j1;)V
+
+    #@39
+    iget-object p2, p1, Lcom/github/catvod/spider/merge/FM/L/T;->m:Lcom/github/catvod/spider/merge/FM/L/K;
+
+    #@3b
+    iput-boolean v2, p2, Lcom/github/catvod/spider/merge/FM/L/K;->h:Z
+
+    #@3d
+    :cond_3d
+    invoke-virtual {p1}, Lcom/github/catvod/spider/merge/FM/L/T;->o()V
+
+    #@40
+    invoke-virtual {p1, v0}, Lcom/github/catvod/spider/merge/FM/L/T;->v(Lcom/github/catvod/spider/merge/FM/L/j1;)V
+
+    #@43
+    goto :goto_52
+
+    #@44
+    :cond_44
+    invoke-virtual {p1, p0}, Lcom/github/catvod/spider/merge/FM/L/T;->r(Lcom/github/catvod/spider/merge/FM/L/j1;)V
+
+    #@47
+    sget-object p2, Lcom/github/catvod/spider/merge/FM/L/j1;->l0:Lcom/github/catvod/spider/merge/FM/L/b1;
+
+    #@49
+    goto :goto_4f
+
+    #@4a
+    :cond_4a
+    invoke-virtual {p1, p0}, Lcom/github/catvod/spider/merge/FM/L/T;->r(Lcom/github/catvod/spider/merge/FM/L/j1;)V
+
+    #@4d
+    sget-object p2, Lcom/github/catvod/spider/merge/FM/L/j1;->k0:Lcom/github/catvod/spider/merge/FM/L/a1;
+
+    #@4f
+    :goto_4f
+    invoke-virtual {p1, p2}, Lcom/github/catvod/spider/merge/FM/L/T;->v(Lcom/github/catvod/spider/merge/FM/L/j1;)V
+
+    #@52
+    :cond_52
+    :goto_52
+    return-void
+.end method

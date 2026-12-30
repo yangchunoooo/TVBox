@@ -1,0 +1,223 @@
+.class public Lcom/google/protobuf/Internal$MapAdapter;
+.super Ljava/util/AbstractMap;
+
+
+# annotations
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "<K:",
+        "Ljava/lang/Object;",
+        "V:",
+        "Ljava/lang/Object;",
+        "RealValue:",
+        "Ljava/lang/Object;",
+        ">",
+        "Ljava/util/AbstractMap<",
+        "TK;TV;>;"
+    }
+.end annotation
+
+
+# instance fields
+.field private final realMap:Ljava/util/Map;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/Map<",
+            "TK;TRealValue;>;"
+        }
+    .end annotation
+.end field
+
+.field private final valueConverter:Lcom/google/protobuf/Internal$MapAdapter$Converter;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lcom/google/protobuf/Internal$MapAdapter$Converter<",
+            "TRealValue;TV;>;"
+        }
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>(Ljava/util/Map;Lcom/google/protobuf/Internal$MapAdapter$Converter;)V
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/Map<",
+            "TK;TRealValue;>;",
+            "Lcom/google/protobuf/Internal$MapAdapter$Converter<",
+            "TRealValue;TV;>;)V"
+        }
+    .end annotation
+
+    #@0
+    invoke-direct {p0}, Ljava/util/AbstractMap;-><init>()V
+
+    #@3
+    iput-object p1, p0, Lcom/google/protobuf/Internal$MapAdapter;->realMap:Ljava/util/Map;
+
+    #@5
+    iput-object p2, p0, Lcom/google/protobuf/Internal$MapAdapter;->valueConverter:Lcom/google/protobuf/Internal$MapAdapter$Converter;
+
+    #@7
+    return-void
+.end method
+
+.method public static synthetic access$000(Lcom/google/protobuf/Internal$MapAdapter;)Lcom/google/protobuf/Internal$MapAdapter$Converter;
+    .registers 1
+
+    #@0
+    iget-object p0, p0, Lcom/google/protobuf/Internal$MapAdapter;->valueConverter:Lcom/google/protobuf/Internal$MapAdapter$Converter;
+
+    #@2
+    return-object p0
+.end method
+
+.method public static newEnumConverter(Lcom/google/protobuf/Internal$EnumLiteMap;Lcom/google/protobuf/Internal$EnumLite;)Lcom/google/protobuf/Internal$MapAdapter$Converter;
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "<T::",
+            "Lcom/google/protobuf/Internal$EnumLite;",
+            ">(",
+            "Lcom/google/protobuf/Internal$EnumLiteMap<",
+            "TT;>;TT;)",
+            "Lcom/google/protobuf/Internal$MapAdapter$Converter<",
+            "Ljava/lang/Integer;",
+            "TT;>;"
+        }
+    .end annotation
+
+    #@0
+    new-instance v0, Lcom/google/protobuf/Internal$MapAdapter$1;
+
+    #@2
+    invoke-direct {v0, p0, p1}, Lcom/google/protobuf/Internal$MapAdapter$1;-><init>(Lcom/google/protobuf/Internal$EnumLiteMap;Lcom/google/protobuf/Internal$EnumLite;)V
+
+    #@5
+    return-object v0
+.end method
+
+
+# virtual methods
+.method public entrySet()Ljava/util/Set;
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Ljava/util/Set<",
+            "Ljava/util/Map$Entry<",
+            "TK;TV;>;>;"
+        }
+    .end annotation
+
+    #@0
+    new-instance v0, Lcom/google/protobuf/Internal$MapAdapter$SetAdapter;
+
+    #@2
+    iget-object v1, p0, Lcom/google/protobuf/Internal$MapAdapter;->realMap:Ljava/util/Map;
+
+    #@4
+    invoke-interface {v1}, Ljava/util/Map;->entrySet()Ljava/util/Set;
+
+    #@7
+    move-result-object v1
+
+    #@8
+    invoke-direct {v0, p0, v1}, Lcom/google/protobuf/Internal$MapAdapter$SetAdapter;-><init>(Lcom/google/protobuf/Internal$MapAdapter;Ljava/util/Set;)V
+
+    #@b
+    return-object v0
+.end method
+
+.method public get(Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/Object;",
+            ")TV;"
+        }
+    .end annotation
+
+    #@0
+    iget-object v0, p0, Lcom/google/protobuf/Internal$MapAdapter;->realMap:Ljava/util/Map;
+
+    #@2
+    invoke-interface {v0, p1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    #@5
+    move-result-object p1
+
+    #@6
+    if-nez p1, :cond_a
+
+    #@8
+    const/4 p1, 0x0
+
+    #@9
+    return-object p1
+
+    #@a
+    :cond_a
+    iget-object v0, p0, Lcom/google/protobuf/Internal$MapAdapter;->valueConverter:Lcom/google/protobuf/Internal$MapAdapter$Converter;
+
+    #@c
+    invoke-interface {v0, p1}, Lcom/google/protobuf/Internal$MapAdapter$Converter;->doForward(Ljava/lang/Object;)Ljava/lang/Object;
+
+    #@f
+    move-result-object p1
+
+    #@10
+    return-object p1
+.end method
+
+.method public put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 5
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(TK;TV;)TV;"
+        }
+    .end annotation
+
+    #@0
+    iget-object v0, p0, Lcom/google/protobuf/Internal$MapAdapter;->realMap:Ljava/util/Map;
+
+    #@2
+    iget-object v1, p0, Lcom/google/protobuf/Internal$MapAdapter;->valueConverter:Lcom/google/protobuf/Internal$MapAdapter$Converter;
+
+    #@4
+    invoke-interface {v1, p2}, Lcom/google/protobuf/Internal$MapAdapter$Converter;->doBackward(Ljava/lang/Object;)Ljava/lang/Object;
+
+    #@7
+    move-result-object p2
+
+    #@8
+    invoke-interface {v0, p1, p2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    #@b
+    move-result-object p1
+
+    #@c
+    if-nez p1, :cond_10
+
+    #@e
+    const/4 p1, 0x0
+
+    #@f
+    return-object p1
+
+    #@10
+    :cond_10
+    iget-object p2, p0, Lcom/google/protobuf/Internal$MapAdapter;->valueConverter:Lcom/google/protobuf/Internal$MapAdapter$Converter;
+
+    #@12
+    invoke-interface {p2, p1}, Lcom/google/protobuf/Internal$MapAdapter$Converter;->doForward(Ljava/lang/Object;)Ljava/lang/Object;
+
+    #@15
+    move-result-object p1
+
+    #@16
+    return-object p1
+.end method
